@@ -1,0 +1,15 @@
+---
+apiVersion: schema.plugin.fluxcd.io/v1beta1
+kind: Config
+validate:
+  schemaLocation:
+    - default
+    - ecosystem
+    # fallback for CRDs missing in the ecosystem catalog
+    - https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.Kind}}_{{.Version}}.json
+  skipKind:
+    # no published schema
+    - scaleway.m.upbound.io/v1beta1/ClusterProviderConfig
+  # SOPS metadata, removed by Flux at apply time
+  skipJSONPath:
+    - Secret:/sops

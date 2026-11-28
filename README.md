@@ -311,24 +311,20 @@ The following services also have Git repositories to store their configuration w
 
 ### Validate Manifests
 
-[`scripts/validate-manifests.sh`](scripts/validate-manifests.sh) validates all Kustomize leaf directories for every site against
-[kubeconform](https://github.com/yannh/kubeconform).
+[`scripts/validate-manifests.sh`](scripts/validate-manifests.sh) validates what each site deploys with [flux-schema](https://github.com/fluxcd/flux-schema).
 
-**Pipeline per leaf kustomization:** `kustomize build` → `envsubst` (site-scoped variables) → `kubeconform`
+- **Discovery:** starting at `sites/<site>/app-of-apps`, every Flux Kustomization sourced from this repository (`sourceRef.name: cluster-applications`) is followed (`spec.path`) and its path is built and validated, so only deployed paths are checked.
+- **Variables:** `cluster-configuration.yaml` and `postBuild.substitute` of each Flux Kustomization are applied; an undefined variable fails.
+- **Schemas:** [`scripts/flux-schema.yaml`](scripts/flux-schema.yaml) lists the catalogs (built-in, [ecosystem](https://github.com/controlplaneio-fluxcd/schema-catalog), datree as fallback) and the exceptions. A resource without a schema fails; a new resource needs no change when a catalog has its CRD.
+- **Rules:** unknown fields, types and CEL rules (`x-kubernetes-validations`) are checked.
 
-- **Leaf detection:** only kustomizations whose `resources[]` entries are all `.yaml`/`.yml` files are validated; aggregator kustomizations that compose other kustomizations are skipped to avoid duplicate validation.
-- **Variable substitution:** Flux `postBuild` variable substitution (`${VAR}`) is replicated offline by sourcing each site's `cluster-configuration.yaml` and
-  running `envsubst` with an explicit allowlist, so only variables defined for that site are expanded.
-- **Schema config:** schema locations and the skip-list are read from [`scripts/kubeconform.yaml`](scripts/kubeconform.yaml) so they can be updated without modifying the script.
-- **SOPS documents:** encrypted documents (identified by a top-level `.sops` key) are stripped before validation.
-
-**Prerequisites:** `kustomize`, `kubeconform`, `yq` (versions from mise, see [Development](#development)), `jq`, `envsubst`
+**Prerequisites:** `flux-schema`, `yq` (versions from mise, see [Development](#development))
 
 ```bash
 ./scripts/validate-manifests.sh
 ```
 
-Exit code is non-zero when any kustomization fails validation.
+Exit code is non-zero when any path fails validation.
 
 ### Trivy Reports
 
@@ -400,4 +396,4 @@ For each run, individual pod snapshots are saved as `resource-reports/krr-<times
 
 ## Development
 
-Tool versions (`kustomize`, `kubeconform`, `yq`) are managed with [mise](https://mise.jdx.dev): run `mise trust` and `mise install` once, then use the commands the workflows run, e.g. `./scripts/validate-manifests.sh` (which calls `kustomize build`, `envsubst` and `kubeconform`).
+Tool versions are managed with [mise](https://mise.jdx.dev): run `mise trust` and `mise install` once, then use the commands the workflows run, e.g. `./scripts/validate-manifests.sh` (which calls `flux-schema`).
