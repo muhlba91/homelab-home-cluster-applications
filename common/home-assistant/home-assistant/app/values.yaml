@@ -71,10 +71,10 @@ controllers:
               name: home-assistant-ntfy
         resources:
           requests:
-            cpu: 19m
-            memory: 1149Mi
+            cpu: 25m
+            memory: 1280Mi
           limits:
-            memory: 1538Mi
+            memory: 2048Mi
         probes:
           liveness:
             enabled: true
