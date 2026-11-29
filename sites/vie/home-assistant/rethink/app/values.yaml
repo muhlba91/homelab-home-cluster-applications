@@ -17,7 +17,7 @@ controllers:
         image:
           repository: ghcr.io/anszom/rethink
           pullPolicy: IfNotPresent
-          tag: dev@sha256:9006374eec3f9ec5c395d94ad85ecf9dc61e16ca32441a2cf5c7f9a9e105fdd2
+          tag: dev@sha256:0f5f4ee36f6f5ef3b22ffa4200af6037915602d739656e36113aa050e637e1ef
         command:
           - node
           - dist/rethink-cloud.js
