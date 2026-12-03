@@ -15,7 +15,7 @@ controllers:
         image:
           repository: ghcr.io/mealie-recipes/mealie
           pullPolicy: IfNotPresent
-          tag: v3.31.0
+          tag: v3.32.0
 
         envFrom:
           - configMapRef:
