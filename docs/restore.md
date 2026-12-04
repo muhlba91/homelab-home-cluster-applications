@@ -42,6 +42,7 @@ PBM writes logical backups to the `scaleway` storage of `librechat-mongodb` /
 comes from Vault, so restored system users match.
 
 1. List backups: `kubectl get perconaservermongodbbackups -n <namespace>`.
+
 2. Apply a `PerconaServerMongoDBRestore` pointing at the cluster and the
    backup:
 
@@ -71,7 +72,9 @@ data backed up. Other PVCs in the namespace (e.g. CNPG) are included as empty
 objects, so always restore with a selector.
 
 1. `flux suspend ks <app> <app>-extensions`
+
 2. Scale the workload to 0 and delete the target PVC.
+
 3. Restore only the app's volume:
 
    ```bash
@@ -81,6 +84,7 @@ objects, so always restore with a selector.
    ```
 
 4. Wait for completion, then delete the restored standalone pod.
+
 5. `flux resume ks <app> <app>-extensions`
 
 ## S3 self-healing (Home Assistant stack)
