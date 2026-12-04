@@ -14,7 +14,7 @@ controllers:
           repository: registry.k8s.io/git-sync/git-sync
           tag: v4.8.1
           pullPolicy: IfNotPresent
-        env:
+        env: &git-sync-env
           - name: GITSYNC_REPO
             valueFrom:
               configMapKeyRef:
@@ -36,12 +36,12 @@ controllers:
           limits:
             memory: 31Mi
       home-assistant:
-        image:
+        image: &ha-image
           repository: ghcr.io/home-assistant/home-assistant
           pullPolicy: IfNotPresent
           tag: 2026.12.0
 
-        env:
+        env: &app-env
           - name: TZ
             value: UTC
           - name: DATA_PATH
@@ -62,7 +62,7 @@ controllers:
               secretKeyRef:
                 name: home-assistant-postgresql-app
                 key: uri
-        envFrom:
+        envFrom: &app-env-from
           - secretRef:
               name: home-assistant-backup
           - secretRef:
@@ -89,68 +89,40 @@ controllers:
     initContainers:
       001-git-sync:
         image: *git-sync-image
-        env:
-          - name: GITSYNC_REPO
-            valueFrom:
-              configMapKeyRef:
-                name: home-assistant-git
-                key: GIT_REPO
-          - name: GITSYNC_ROOT
-            value: /config-repo
-          - name: GITSYNC_LINK
-            value: link
-          - name: GITSYNC_ONE_TIME
-            value: "true"
-          - name: GITSYNC_DEPTH
-            value: "1"
-          # git-sync >= 4.8.0 no longer sets safe.directory=*, the emptyDir is not owned by its uid
-          - name: GITSYNC_GIT_CONFIG
-            value: "safe.directory:*"
+        env: *git-sync-env
+        args:
+          - --one-time
         resources: *git-sync-resources
       002-backup-restore:
-        image: &init-image
+        image:
           repository: alpine
           tag: 3.25
           pullPolicy: IfNotPresent
         command:
           - /scripts/backup_restore.sh
-        envFrom:
-          - secretRef:
-              name: home-assistant-backup
-        env:
-          - name: DATA_PATH
-            value: /config
-          - name: STATE_PATH
-            value: /config-state
-          - name: REPO_PATH
-            value: /config-repo/link
-        resources: &init-resources
+        env: *app-env
+        envFrom: *app-env-from
+        resources:
           requests:
             cpu: 50m
             memory: 256Mi
           limits:
             memory: 512Mi
+      # runs check_config, so it needs the Home Assistant image and its memory
       003-configuration-sync:
-        image: *init-image
+        image: *ha-image
         command:
           - /scripts/sync_configuration.sh
         args:
           - "true"
-        env:
-          - name: DATA_PATH
-            value: /config
-          - name: STATE_PATH
-            value: /config-state
-          - name: REPO_PATH
-            value: /config-repo/link
-          - name: GOOGLE_APPLICATION_CREDENTIALS
-            value: /gcp-credentials/credentials.json
-          - name: GOOGLE_CREDENTIALS
-            valueFrom:
-              secretKeyRef:
-                name: home-assistant-gcp-credentials
-                key: credentials.json
-        resources: *init-resources
+        env: *app-env
+        envFrom: *app-env-from
+        resources:
+          requests:
+            cpu: 100m
+            memory: 768Mi
+          limits:
+            memory: 1536Mi
 
 service:
   home-assistant:
