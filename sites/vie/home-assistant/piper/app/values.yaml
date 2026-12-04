@@ -11,7 +11,7 @@ controllers:
         image:
           repository: quay.io/linuxserver.io/piper
           pullPolicy: IfNotPresent
-          tag: 2.5.4
+          tag: 2.5.5
 
         env:
           - name: PIPER_VOICE
