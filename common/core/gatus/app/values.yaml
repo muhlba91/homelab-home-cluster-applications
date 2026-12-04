@@ -16,7 +16,7 @@ controllers:
       init-gatus-sidecar:
         image:
           repository: alpine
-          tag: 3.24
+          tag: 3.25
           pullPolicy: IfNotPresent
         command:
           - touch

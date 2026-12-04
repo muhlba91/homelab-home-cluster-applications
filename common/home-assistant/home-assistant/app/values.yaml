@@ -110,7 +110,7 @@ controllers:
       002-backup-restore:
         image: &init-image
           repository: alpine
-          tag: 3.24
+          tag: 3.25
           pullPolicy: IfNotPresent
         command:
           - /scripts/backup_restore.sh
