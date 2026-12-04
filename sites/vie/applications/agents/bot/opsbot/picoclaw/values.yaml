@@ -13,7 +13,7 @@ controllers:
       init:
         image:
           repository: alpine
-          tag: 3.24
+          tag: 3.25
           pullPolicy: IfNotPresent
         command:
           - /scripts/sync.sh
