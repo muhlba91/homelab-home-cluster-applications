@@ -15,13 +15,21 @@ data:
     #!/bin/sh
     set -eu
 
-    IGNORE_RETURN_VALUES="$${1:-false}"
+    # usage: sync_configuration.sh run | true | started (see lifecycle/sync.sh)
+    # started runs inside the 60 s shell_command limit and needs neither tools nor secrets
+    if [ "$${1:-}" != "started" ]; then
+      for tool in bash bsdtar git sops flock curl; do
+        command -v "$${tool}" >/dev/null 2>&1 && continue
+        apk --no-cache add bash libarchive-tools git sops flock curl || echo "[sync_configuration] WARNING: apk add failed" >&2
+        break
+      done
+      if ! bash "$${REPO_PATH}/lifecycle/sops.sh" d "$${REPO_PATH}"; then
+        echo "[sync_configuration] ERROR: sops.sh d failed" >&2
+        # the startup path never fails the pod; sync.sh true keeps the last good state and reports
+        [ "$${1:-}" = "true" ] || exit 1
+      fi
+    fi
 
-    apk --no-cache add bash libarchive-tools git sops
-
-    "$${REPO_PATH}/lifecycle/sops.sh" d "$${REPO_PATH}"
-
-    "$${REPO_PATH}/lifecycle/configuration.sh" "$${DATA_PATH}" "$${REPO_PATH}" "${SITE}" "$${STATE_PATH}" "$${IGNORE_RETURN_VALUES}"
-    "$${REPO_PATH}/lifecycle/prepare.sh" "$${DATA_PATH}" "$${REPO_PATH}" "$${STATE_PATH}" "$${IGNORE_RETURN_VALUES}"
+    exec bash "$${REPO_PATH}/lifecycle/sync.sh" "$@"
   dockerenv: |
     # TODO: remove once https://github.com/home-assistant/core/issues/127966 (PR: https://github.com/home-assistant/core/pull/132404) is fixed
