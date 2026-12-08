@@ -26,26 +26,26 @@ url_api = "https://api.github.com/repos/rhysd/actionlint/releases/assets/3849248
 provenance = "github-attestations"
 
 [[tools."github:fluxcd/flux-schema"]]
-version = "0.18.0"
+version = "0.18.1"
 backend = "github:fluxcd/flux-schema"
-specifiers = ["0.18.0"]
+specifiers = ["v0.18.1"]
 
 [tools."github:fluxcd/flux-schema"."platforms.linux-arm64"]
-checksum = "sha256:eb8993c39b2556a71ed80bc3c2bf771f2d537dec3a8148e518d2e760c94c24f3"
-url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.0/flux-schema_0.18.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/772097980"
+checksum = "sha256:62b0de83f3814454b0707461caca4f182c91eca2b18d7cb8d299cebd9a82e93b"
+url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.1/flux-schema_0.18.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/844932394"
 provenance = "github-attestations"
 
 [tools."github:fluxcd/flux-schema"."platforms.linux-x64"]
-checksum = "sha256:6a5d509ae993ae75ae5a3c3b636ba7c6479d81e517b15c96a83b06ff3c84e6e8"
-url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.0/flux-schema_0.18.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/772097982"
+checksum = "sha256:35cc7d9f48defb6f433af6583604ee426a25572aedbb9614cbc6b40856f58057"
+url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.1/flux-schema_0.18.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/844932392"
 provenance = "github-attestations"
 
 [tools."github:fluxcd/flux-schema"."platforms.macos-arm64"]
-checksum = "sha256:511a405dcad1d599dc4d89fb8d4fbff9559e4173286d604cedff103fe4605dd4"
-url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.0/flux-schema_0.18.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/772097977"
+checksum = "sha256:0c369947ccfa080e989f25898aa8302ec0e551e6d3d0a58dfa89a8735c02e848"
+url = "https://github.com/fluxcd/flux-schema/releases/download/v0.18.1/flux-schema_0.18.1_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/fluxcd/flux-schema/releases/assets/844932395"
 provenance = "github-attestations"
 
 [[tools.ruff]]
