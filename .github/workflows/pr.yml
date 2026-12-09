@@ -114,7 +114,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: rvben/rumdl@6727796b920b636834dfc08df224ecd27d5a8d9d # v0.4.0
+      - uses: rvben/rumdl@73309ec4f5dc4a9676f0b0f9ecab2ce8cb7ce714 # v0.4.1
         with:
           version: 0.3.10
           report-type: annotations
