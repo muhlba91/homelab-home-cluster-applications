@@ -3,7 +3,7 @@ fullnameOverride: influxdb
 
 image:
   repository: influxdb
-  tag: 2.10.1
+  tag: 2.10.3
 
 podAnnotations:
   backup.velero.io/backup-volumes: data
