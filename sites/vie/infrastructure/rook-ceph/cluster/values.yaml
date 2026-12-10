@@ -33,7 +33,6 @@ cephClusterSpec:
       daemon:
         keyRotationPolicy: KeyGeneration
         keyGeneration: 2
-        keyType: aes256k
       rbdMirrorPeer:
         keyRotationPolicy: KeyGeneration
         keyGeneration: 2
