@@ -10,9 +10,9 @@ controllers:
     containers:
       librechat:
         image:
-          repository: ghcr.io/danny-avila/librechat
+          repository: ghcr.io/librechat-ai/librechat
           pullPolicy: IfNotPresent
-          tag: v0.8.8-rc2
+          tag: v0.8.9
 
         envFrom:
           - configMapRef:

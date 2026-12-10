@@ -5,7 +5,7 @@ metadata:
   name: librechat-config
 data:
   librechat.yaml: |
-    version: 1.3.15
+    version: 1.3.19
     cache: true
 
     fileStrategy: s3
@@ -93,12 +93,13 @@ data:
     mcpSettings:
       allowedAddresses:
         - "litellm.litellm:4000"
+      apps: false
 
-    mcpServers:
     mcpServers:
       ops-read:
         type: streamable-http
         url: http://litellm.litellm:4000/toolset/ops-read/mcp
+        timeout: 180000
         headers: &litellm-auth
           x-litellm-api-key: "Bearer {{LITELLM_API_KEY}}"
         customUserVars: &litellm-key
@@ -177,7 +178,6 @@ data:
               - gemini-hydrogen-latest
               - gemini-neon-latest
               - gemini-carbon-latest
-              - gemini-embedding-latest
             fetch: false
 
         - name: OpenAI GPT
