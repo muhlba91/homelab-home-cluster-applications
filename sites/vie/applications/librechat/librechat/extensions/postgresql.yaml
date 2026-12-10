@@ -62,8 +62,8 @@ spec:
           reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-19-trixie
       - name: vchord
         image:
-          # renovate: datasource=docker packageName=ghcr.io/muhlba91/postgresql-vchord-extension versioning=regex:^\d+\.\d+\.\d+-19-v(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)$
-          reference: ghcr.io/muhlba91/postgresql-vchord-extension:1.5.0-19-v2.0.0
+          # renovate: datasource=docker packageName=ghcr.io/pgsty/cnpg/vchord versioning=regex:^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-19$
+          reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19
 
   plugins:
     - name: barman-cloud.cloudnative-pg.io
