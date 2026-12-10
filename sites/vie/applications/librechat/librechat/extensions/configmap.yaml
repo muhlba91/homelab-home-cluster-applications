@@ -95,17 +95,29 @@ data:
         - "litellm.litellm:4000"
 
     mcpServers:
-      litellm:
+    mcpServers:
+      ops-read:
         type: streamable-http
-        url: http://litellm.litellm:4000/mcp
-        requiresOAuth: false
-        headers:
+        url: http://litellm.litellm:4000/toolset/ops-read/mcp
+        headers: &litellm-auth
           x-litellm-api-key: "Bearer {{LITELLM_API_KEY}}"
-        customUserVars:
+        customUserVars: &litellm-key
           LITELLM_API_KEY:
             title: LiteLLM API Key
             description: Your personal LiteLLM virtual key
             required: true
+        chatMenu: true
+      dev-read:
+        type: streamable-http
+        url: http://litellm.litellm:4000/toolset/dev-read/mcp
+        headers: *litellm-auth
+        customUserVars: *litellm-key
+        chatMenu: true
+      dev-write:
+        type: streamable-http
+        url: http://litellm.litellm:4000/toolset/dev-write/mcp
+        headers: *litellm-auth
+        customUserVars: *litellm-key
         chatMenu: true
 
     endpoints:
@@ -124,9 +136,12 @@ data:
           enabled: true
           mode: default
           deny:
-            - "mcp:*:delete_*"
+            - "mcp:*:*delete*"
           ask:
-            - "mcp:*:write_*"
+            - "mcp:dev-write:*"
+          allow:
+            - "mcp:ops-read:*"
+            - "mcp:dev-read:*"
 
       custom:
         - name: Anthropic Claude
