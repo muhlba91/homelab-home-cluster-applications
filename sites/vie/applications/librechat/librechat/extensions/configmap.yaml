@@ -158,7 +158,6 @@ data:
           models:
             default:
               - gemini-flash-lite-latest
-              - gemini-flash-latest
               - gemini-hydrogen-latest
               - gemini-neon-latest
               - gemini-carbon-latest
