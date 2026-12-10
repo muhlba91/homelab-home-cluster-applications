@@ -74,6 +74,28 @@ rbac:
             - list
             - watch
         - apiGroups:
+            - ""
+          resources:
+            - pods/log
+          verbs:
+            - get
+        - apiGroups:
+            - ""
+          resources:
+            - events
+          verbs:
+            - get
+            - list
+            - watch
+        - apiGroups:
+            - metrics.k8s.io
+          resources:
+            - pods
+            - nodes
+          verbs:
+            - get
+            - list
+        - apiGroups:
             - apps
           resources:
             - deployments

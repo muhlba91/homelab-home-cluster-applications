@@ -10,10 +10,22 @@ data:
     list_output = "table"
     stateless = true
 
-    read_only = false
-    disable_destructive = true
-    toolsets = ["config", "core", "helm"]
-    disabled_tools = ["resources_create_or_update", "resources_delete", "helm_install", "helm_uninstall"]
+    # the tool list mirrors the ClusterRole "mcp-kubernetes-readonly": change both together
+    read_only = true
+    toolsets = ["core"]
+    enabled_tools = [
+      "api_resources_list",
+      "namespaces_list",
+      "events_list",
+      "pods_list",
+      "pods_list_in_namespace",
+      "pods_get",
+      "pods_log",
+      "pods_top",
+      "nodes_top",
+      "resources_list",
+      "resources_get",
+    ]
 
     server_instructions = ""
 
