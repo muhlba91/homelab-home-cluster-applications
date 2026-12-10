@@ -145,6 +145,7 @@ data:
               - claude-haiku-latest
               - claude-sonnet-latest
               - claude-opus-latest
+              - claude-fable-latest
             fetch: false
 
         - name: Google Gemini
@@ -177,6 +178,7 @@ data:
               - gpt-luna-latest
               - gpt-terra-latest
               - gpt-sol-latest
+              - gpt-astra-latest
             fetch: false
 
         - name: Mistral
