@@ -83,9 +83,9 @@ sidecar:
   resources:
     requests:
       cpu: 4m
-      memory: 112Mi
+      memory: 128Mi
     limits:
-      memory: 112Mi
+      memory: 128Mi
   alerts:
     enabled: false
     labelValue: "1"
