@@ -226,3 +226,17 @@ data:
               - glm-flash-latest
               - glm-latest
             fetch: false
+
+        - name: Kimi
+          apiKey: user_provided
+          baseURL: http://litellm.litellm:4000/v1
+          iconURL: https://unpkg.com/@lobehub/icons-static-svg@latest/icons/kimi-color.svg
+          titleConvo: true
+          titleEndpoint: OpenAI GPT
+          titleModel: gpt-luna-latest
+          titleMethod: completion
+          models:
+            default:
+              - kimi-latest
+              - kimi-pro-latest
+            fetch: false
