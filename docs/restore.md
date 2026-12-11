@@ -63,8 +63,38 @@ comes from Vault, so restored system users match.
 3. Watch `kubectl get perconaservermongodbrestores -n <namespace>` until
    `ready`, then check the app.
 
-On a fresh cluster the backup objects don't exist yet. Use `backupSource`
-(S3 destination + storage name) instead of `backupName`.
+On a fresh cluster the backup objects don't exist yet:
+
+1. Wait until `<app>-mongodb` is `ready` and the
+   `percona-mongodb-backup-credentials` secret exists; both come from
+   `<app>-extensions`.
+
+2. Pick the newest backup folder (named after its UTC start time) under the
+   storage's prefix:
+
+   ```bash
+   aws --endpoint-url https://s3.fr-par.scw.cloud s3 ls \
+     s3://<backup bucket>/cluster/<site>/<app>-mongodb/
+   ```
+
+3. Apply the restore with `backupSource` instead of `backupName`:
+
+   ```yaml
+   apiVersion: psmdb.percona.com/v1
+   kind: PerconaServerMongoDBRestore
+   metadata:
+     name: restore-<date>
+     namespace: <namespace>
+   spec:
+     clusterName: <app>-mongodb
+     storageName: scaleway
+     backupSource:
+       type: logical
+       destination: s3://<backup bucket>/cluster/<site>/<app>-mongodb/<folder>
+   ```
+
+4. Watch `kubectl get perconaservermongodbrestores -n <namespace>` until
+   `ready`, then check the app.
 
 ## Velero (manual)
 
