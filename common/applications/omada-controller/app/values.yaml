@@ -14,6 +14,9 @@ controllers:
   main:
     annotations:
       reloader.stakater.com/auto: "true"
+    pod:
+      annotations:
+        backup.velero.io/backup-volumes: data
     containers:
       omada-controller:
         image:

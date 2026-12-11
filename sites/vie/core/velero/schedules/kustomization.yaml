@@ -8,4 +8,5 @@ resources:
   - ./immich.yaml
   - ./influxdb.yaml
   - ./mealie.yaml
+  - ./omada-controller.yaml
   - ./rethink.yaml
