@@ -9,7 +9,7 @@ spec:
   interval: 10m
   url: oci://ghcr.io/traefik/helm/traefik
   ref:
-    tag: 43.1.0
+    tag: 43.2.0
   layerSelector:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
