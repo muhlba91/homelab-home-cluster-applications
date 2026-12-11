@@ -3,8 +3,8 @@
 How data comes back after data loss or on a fresh cluster. Git holds every
 manifest. The mechanisms below only restore **data**.
 
-- **CloudNativePG** (immich, mealie, litellm, librechat RAG): barman-cloud WAL
-  and daily base backup. [Automatic](#cloudnativepg-automatic).
+- **CloudNativePG** (immich, mealie, litellm, librechat RAG, Home Assistant):
+  barman-cloud WAL and daily base backup. [Automatic](#cloudnativepg-automatic).
 - **Percona MongoDB** (librechat, omada-controller): PBM logical backup, daily.
   [Manual restore CR](#percona-mongodb-manual).
 - **App PVCs** (immich `data`, mealie `data`, influxdb, grafana, rethink `data`): Velero
@@ -34,6 +34,8 @@ needed.
   running cluster has no effect.
 - Credentials come from Vault via `managed.roles`, so app secrets stay valid
   across restores.
+- Home Assistant has no Vault credential: recovery recreates the CNPG-generated
+  `home-assistant-postgresql-app` secret and resets the owner's password to it.
 
 ## Percona MongoDB (manual)
 

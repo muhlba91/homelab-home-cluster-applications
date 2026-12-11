@@ -3,6 +3,10 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: home-assistant-postgresql
+  annotations:
+    # guardrail: removing this from Git orphans it instead of deleting its data
+    kustomize.toolkit.fluxcd.io/prune: disabled
+    cnpg.io/skipEmptyWalArchiveCheck: enabled
 spec:
   instances: 1
 
@@ -32,7 +36,26 @@ spec:
         login: true
 
   bootstrap:
-    initdb:
+    # initdb:
+    #   database: homeassistant
+    #   owner: homeassistant
+    #   encoding: UTF8
+    recovery:
+      source: home-assistant-postgresql-backup
       database: homeassistant
       owner: homeassistant
-      encoding: UTF8
+
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: home-assistant-postgresql-scaleway
+        serverName: postgresql
+
+  externalClusters:
+    - name: home-assistant-postgresql-backup
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: home-assistant-postgresql-scaleway
+          serverName: postgresql

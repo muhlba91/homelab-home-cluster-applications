@@ -7,7 +7,10 @@ resources:
   - ./configmap-git.yaml
   - ./configmap-scripts.yaml
   - ./external-secret-backup.yaml
+  - ./external-secret-cloudnativepg-barman-credentials.yaml
   - ./external-secret-gcp.yaml
   - ./external-secret-oidc.yaml
   - ./external-secret-ntfy.yaml
   - ./postgresql.yaml
+  - ./postgresql-objectstore-scaleway.yaml
+  - ./postgresql-backup.yaml
