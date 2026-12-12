@@ -2,9 +2,9 @@
 resources:
   requests:
     cpu: 8m
-    memory: 301Mi
+    memory: 384Mi
   limits:
-    memory: 301Mi
+    memory: 512Mi
 
 initContainers:
   - name: velero-plugin-for-aws
