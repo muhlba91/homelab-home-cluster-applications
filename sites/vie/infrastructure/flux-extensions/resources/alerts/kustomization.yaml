@@ -5,6 +5,7 @@ kind: Kustomization
 namespace: flux-system
 resources:
   - ./provider-github.yaml
+  - ./provider-github-infrastructure.yaml
   - ./global.yaml
   - ./infrastructure.yaml
   - ./core.yaml

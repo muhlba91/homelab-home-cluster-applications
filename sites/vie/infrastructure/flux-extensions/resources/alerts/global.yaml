@@ -7,7 +7,7 @@ metadata:
   namespace: flux-system
 spec:
   providerRef:
-    name: github-status
+    name: github-status-infrastructure
   eventSources:
     - kind: Kustomization
       name: flux-system
