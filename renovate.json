@@ -64,6 +64,20 @@
       ]
     },
     {
+      "description": "mongodb minor and major upgrades need a manual setFeatureCompatibilityVersion update",
+      "matchPackageNames": [
+        "percona/percona-server-mongodb"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor"
+      ],
+      "automerge": false,
+      "prBodyNotes": [
+        "MongoDB minor and major upgrades require running `setFeatureCompatibilityVersion` manually on each cluster after the rollout (`upgradeOptions.apply` is `disabled`, so the operator does not advance FCV automatically)."
+      ]
+    },
+    {
       "description": "keep the kgateway chart and its CRDs chart in lockstep",
       "groupName": "kgateway",
       "matchPackageNames": [
