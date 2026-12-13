@@ -8,8 +8,10 @@ data:
   # cluster configuration
   SITE: vie
   CILIUM_CLUSTER_ID: "1"
+  K8S_SERVICE_PORT: "6443"
 
   # network configuration
+  NODE_IPV4: "10.0.50.1"
   ROUTER_IP: "10.0.0.1"
 
   # domain names
