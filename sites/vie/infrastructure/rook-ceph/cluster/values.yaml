@@ -137,6 +137,7 @@ cephECBlockPools:
       clusterID: rook-ceph
       imageFormat: "2"
       imageFeatures: layering,fast-diff,object-map,deep-flatten,exclusive-lock
+      mapOptions: osd_request_timeout=30
     storageClass:
       enabled: true
       provisioner: rook-ceph.rbd.csi.ceph.com
