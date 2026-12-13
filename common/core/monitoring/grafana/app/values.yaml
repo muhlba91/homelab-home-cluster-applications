@@ -81,6 +81,7 @@ plugins:
   - victoriametrics-logs-datasource
 
 sidecar:
+  enableUniqueFilenames: true
   resources:
     requests:
       cpu: 4m
