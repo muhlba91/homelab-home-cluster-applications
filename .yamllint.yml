@@ -2,8 +2,7 @@
 extends: default
 
 ignore:
-  - secret-*.enc.yml
-  - "*-patch.yaml"
+  - secret-*.enc.y*ml
   - snmp.yml
 
 rules:

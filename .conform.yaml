@@ -22,10 +22,8 @@ policies:
           - chore
           - test
           - docs
-          - no_type
         scopes:
           - ci
           - deps
           - release
-          - update
         descriptionLength: 100

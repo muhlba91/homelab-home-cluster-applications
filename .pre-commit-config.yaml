@@ -1,4 +1,7 @@
 ---
+default_install_hook_types:
+  - pre-commit
+  - commit-msg
 repos:
   - repo: https://github.com/siderolabs/conform
     rev: v0.1.0-alpha.33
@@ -22,13 +25,6 @@ repos:
         args: ["--markdown-linebreak-ext=md"]
       - id: mixed-line-ending
         args: ["--fix=lf"]
-  #      - id: no-commit-to-branch
-  #        args: [
-  #            "--branch",
-  #            "main",
-  #            "--branch",
-  #            "next"
-  #        ]
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.7
     hooks:
@@ -37,6 +33,10 @@ repos:
         files: "scripts/.*\\.py$"
       - id: ruff-format
         files: "scripts/.*\\.py$"
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
   - repo: local
     hooks:
       - id: shellcheck
@@ -44,12 +44,6 @@ repos:
         entry: mise exec -- shellcheck
         language: system
         types: [shell]
-  - repo: https://github.com/rhysd/actionlint
-    rev: v1.7.12
-    hooks:
-      - id: actionlint
-  - repo: local
-    hooks:
       - id: rumdl
         name: rumdl
         entry: mise exec -- rumdl check

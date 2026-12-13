@@ -31,16 +31,33 @@ jobs:
         with:
           egress-policy: audit
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: home-operations/flate/action@618e44b5785f81a16f64217f0323f0934d638580 # v0.8.2
         with:
           base: origin/${{ github.base_ref }}
           cache: "true"
 
-      - run: flate diff all --path sites/${{ matrix.site }}/app-of-apps -o github > flate-diff.txt
+      - run: |
+          flate diff all --path sites/${{ matrix.site }}/app-of-apps -o github > flate-diff.txt
+          # github PR comments fail with HTTP 422 above 65536 characters; truncate on a UTF-8 line boundary
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("flate-diff.txt")
+          text = p.read_text(encoding="utf-8")
+          limit = 60000
+          if len(text) > limit:
+              cut = text.rfind("\n", 0, limit)
+              prefix = text[:cut] if cut > 0 else text[:limit]
+              p.write_text(
+                  prefix + "\n... truncated at 60000 chars (run flate locally for the full diff)\n",
+                  encoding="utf-8",
+              )
+          PY
 
       - uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
         # the token of pull requests from forks is read-only
