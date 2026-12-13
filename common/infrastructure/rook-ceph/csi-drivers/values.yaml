@@ -1,6 +1,10 @@
 ---
 operatorConfig:
   driverSpecDefaults:
+    # cephcsi v3.18+ omits logrotate (ceph/ceph-csi-operator#635); plugins already log to stderr
+    log:
+      rotation:
+        enabled: false
     imageSet:
       name: rook-csi-operator-image-set-configmap
     nodePlugin:
@@ -13,6 +17,9 @@ drivers:
   rbd:
     enabled: true
     name: rook-ceph.rbd.csi.ceph.com
+    log:
+      rotation:
+        enabled: false
     controllerPlugin:
       priorityClassName: system-cluster-critical
       resources:
@@ -54,12 +61,7 @@ drivers:
             memory: 100Mi
         addons: {}
         liveness: {}
-        logRotator:
-          requests:
-            cpu: 3m
-            memory: 8Mi
-          limits:
-            memory: 16Mi
+        logRotator: {}
     nodePlugin:
       priorityClassName: system-node-critical
       resources:
@@ -77,16 +79,14 @@ drivers:
             memory: 16Mi
         addons: {}
         liveness: {}
-        logRotator:
-          requests:
-            cpu: 3m
-            memory: 8Mi
-          limits:
-            memory: 16Mi
+        logRotator: {}
 
   cephfs:
     enabled: true
     name: rook-ceph.cephfs.csi.ceph.com
+    log:
+      rotation:
+        enabled: false
     controllerPlugin:
       resources:
         attacher:
@@ -122,12 +122,7 @@ drivers:
         omapGenerator: {}
         addons: {}
         liveness: {}
-        logRotator:
-          requests:
-            cpu: 3m
-            memory: 8Mi
-          limits:
-            memory: 16Mi
+        logRotator: {}
     nodePlugin:
       resources:
         plugin:
@@ -144,12 +139,7 @@ drivers:
             memory: 16Mi
         addons: {}
         liveness: {}
-        logRotator:
-          requests:
-            cpu: 3m
-            memory: 8Mi
-          limits:
-            memory: 16Mi
+        logRotator: {}
 
   nfs:
     enabled: false
