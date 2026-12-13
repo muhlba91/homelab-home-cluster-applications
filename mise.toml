@@ -6,7 +6,7 @@ lockfile_platforms = ["macos-arm64", "linux-x64", "linux-arm64"]
 
 [tools]
 "github:fluxcd/flux-schema" = "v0.18.1"
-yq = "4.54.3"
+yq = "4.55.1"
 shellcheck = "0.12.0"
 actionlint = "1.7.12"
 ruff = "0.17.7"
