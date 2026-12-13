@@ -12,6 +12,7 @@ spec:
   # renovate: datasource=docker packageName=percona/percona-server-mongodb-operator
   crVersion: "1.23.1"
 
+  # renovate: datasource=docker packageName=percona/percona-server-mongodb versioning=regex:^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-(?<build>\d+)$
   image: percona/percona-server-mongodb:8.0.26-11
 
   updateStrategy: SmartUpdate
@@ -52,6 +53,7 @@ spec:
 
   backup:
     enabled: true
+    # renovate: datasource=docker packageName=percona/percona-backup-mongodb
     image: percona/percona-backup-mongodb:2.17.1
     resources:
       requests:
@@ -71,7 +73,7 @@ spec:
     tasks:
       - name: daily
         enabled: true
-        schedule: "0 0 * * *"
+        schedule: "0 1 * * *"
         storageName: scaleway
         compressionType: gzip
         retention:

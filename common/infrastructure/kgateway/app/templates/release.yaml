@@ -8,6 +8,8 @@ metadata:
 spec:
   releaseName: ${APPLICATION}
   targetNamespace: ${APPLICATION_NAMESPACE}
+  dependsOn:
+    - name: ${APPLICATION}-crds
   interval: 10m
   maxHistory: 3
   install:

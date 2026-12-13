@@ -4,7 +4,7 @@ kind: ScheduledBackup
 metadata:
   name: litellm-postgresql
 spec:
-  schedule: "0 0 0 * * *"
+  schedule: "0 30 0 * * *"
   immediate: true
   method: plugin
   pluginConfiguration:

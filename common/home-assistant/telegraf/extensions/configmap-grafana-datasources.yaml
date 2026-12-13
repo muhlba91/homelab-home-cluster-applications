@@ -24,7 +24,7 @@ data:
             url: http://influxdb.influxdb
             jsonData:
               version: Flux
-              organization: home
+              organization: tuxnet
               defaultBucket: home-assistant
               tlsSkipVerify: true
             secureJsonData:

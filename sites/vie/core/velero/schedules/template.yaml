@@ -1,6 +1,5 @@
-# DO NOT USE THIS FILE DIRECTLY.
-# It's a template file for creating a new schedule.
 ---
+# template for creating a new schedule; do not include directly in kustomization.yaml
 apiVersion: velero.io/v1
 kind: Schedule
 metadata:

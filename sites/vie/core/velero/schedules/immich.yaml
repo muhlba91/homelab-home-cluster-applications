@@ -5,7 +5,7 @@ metadata:
   name: immich
 spec:
   paused: false
-  schedule: "0 2 * * *"
+  schedule: "10 2 * * *"
   useOwnerReferencesInBackup: false
   template:
     ttl: 336h

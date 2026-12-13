@@ -61,7 +61,7 @@ drivers:
           limits:
             memory: 16Mi
     nodePlugin:
-      priorityClassName: system-cluster-critical
+      priorityClassName: system-node-critical
       resources:
         plugin:
           requests:

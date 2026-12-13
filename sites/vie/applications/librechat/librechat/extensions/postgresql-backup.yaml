@@ -4,7 +4,7 @@ kind: ScheduledBackup
 metadata:
   name: librechat-postgresql
 spec:
-  schedule: "0 0 0 * * *"
+  schedule: "0 20 0 * * *"
   immediate: true
   method: plugin
   pluginConfiguration:

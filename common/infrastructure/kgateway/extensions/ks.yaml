@@ -10,6 +10,8 @@ spec:
     kind: GitRepository
     name: cluster-applications
   path: ./common/infrastructure/kgateway/extensions/
+  dependsOn:
+    - name: kgateway
   interval: 10m
   retryInterval: 2m
   prune: true

@@ -12,6 +12,8 @@ spec:
   decryption:
     provider: sops
   path: ./sites/hochschule-burgenland/infrastructure/external-secrets/extensions/
+  dependsOn:
+    - name: external-secrets
   interval: 10m
   retryInterval: 2m
   prune: true

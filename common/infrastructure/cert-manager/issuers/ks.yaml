@@ -10,6 +10,9 @@ spec:
     kind: GitRepository
     name: cluster-applications
   path: ./common/infrastructure/cert-manager/issuers/
+  dependsOn:
+    - name: cert-manager
+    - name: cert-manager-extensions
   interval: 10m
   retryInterval: 2m
   prune: true

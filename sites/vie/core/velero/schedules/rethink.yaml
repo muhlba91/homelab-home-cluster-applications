@@ -5,7 +5,7 @@ metadata:
   name: home-assistant-rethink
 spec:
   paused: false
-  schedule: "0 2 * * *"
+  schedule: "50 2 * * *"
   useOwnerReferencesInBackup: false
   template:
     ttl: 168h

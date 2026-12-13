@@ -11,7 +11,7 @@ data:
 
     ui:
       title: Status Dashboard
-      description: The current service status of the muehlbachler organization, specifically to the VIE site.
+      description: The current service status of the muehlbachler organization, specifically for the VIE site.
       header: Health Status
       default-sort-by: name
 
@@ -29,7 +29,6 @@ data:
           success-threshold: 3
 
     endpoints:
-      # External - Mail
       - name: IMAP (Soverin)
         group: External - Mail
         url: tls://imap.soverin.net:993
@@ -98,13 +97,15 @@ data:
         alerts:
           - type: ntfy
             priority: 3
-      # External - Infrastructure
       - name: AdGuard Home
         group: External - Infrastructure
-        url: udp://10.0.71.10:53
+        url: "${ROUTER_IP}"
+        dns:
+          query-name: adguard.${LOCAL_INTERNAL_DOMAIN}
+          query-type: A
         interval: 5m
         conditions:
-          - "[CONNECTED] == true"
+          - "[DNS_RCODE] == NOERROR"
         alerts:
           - type: ntfy
             priority: 5

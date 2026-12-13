@@ -11,7 +11,7 @@ data:
 
     ui:
       title: Status Dashboard
-      description: The current service status of the muehlbachler organization, specifically to the Hochschule Burgenland site.
+      description: The current service status of the muehlbachler organization, specifically for the Hochschule Burgenland site.
       header: Health Status
       default-sort-by: name
 

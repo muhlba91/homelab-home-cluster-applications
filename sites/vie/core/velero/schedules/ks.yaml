@@ -10,6 +10,9 @@ spec:
     kind: GitRepository
     name: cluster-applications
   path: ./sites/vie/core/velero/schedules/
+  dependsOn:
+    - name: velero
+    - name: velero-extensions
   interval: 10m
   retryInterval: 2m
   prune: true

@@ -10,11 +10,13 @@ spec:
     kind: GitRepository
     name: cluster-applications
   path: ./common/core/cloudnative-pg/plugin-barman-cloud/
+  dependsOn:
+    - name: cloudnative-pg
   interval: 10m
   retryInterval: 2m
   prune: true
   force: false
-  wait: false
+  wait: true
   postBuild:
     substitute:
       APPLICATION: *application

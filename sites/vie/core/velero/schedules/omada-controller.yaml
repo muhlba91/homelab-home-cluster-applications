@@ -5,7 +5,7 @@ metadata:
   name: omada-controller
 spec:
   paused: false
-  schedule: "0 2 * * *"
+  schedule: "40 2 * * *"
   useOwnerReferencesInBackup: false
   template:
     ttl: 168h

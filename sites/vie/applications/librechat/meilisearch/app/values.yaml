@@ -1,7 +1,4 @@
 ---
-global:
-  fullnameOverride: meilisearch
-
 environment:
   MEILI_ENV: production
   MEILI_MAX_INDEXING_MEMORY: 150Mb
@@ -9,6 +6,7 @@ environment:
   MEILI_MAX_INDEXING_THREADS: "1"
   MEILI_EXPERIMENTAL_DUMPLESS_UPGRADE: "true"
   MEILI_UPGRADE_DB: "true"
+
 auth:
   existingMasterKeySecret: librechat-meilisearch-master-key
 

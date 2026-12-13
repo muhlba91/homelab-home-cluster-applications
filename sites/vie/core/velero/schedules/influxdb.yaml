@@ -5,7 +5,7 @@ metadata:
   name: influxdb
 spec:
   paused: false
-  schedule: "0 2 * * *"
+  schedule: "20 2 * * *"
   useOwnerReferencesInBackup: false
   template:
     ttl: 168h
