@@ -9,5 +9,4 @@ resources:
   - ./external-secret-github-muhlba91-application.yaml
   - ./external-secret-github-organization-application.yaml
   - ./repository-apps.yaml
-  - ./application-app-of-apps.yaml
   - ./external-secret-registry-credentials.yaml

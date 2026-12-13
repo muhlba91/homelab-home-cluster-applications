@@ -9,3 +9,10 @@ deploymentAnnotations:
 service:
   annotations:
     gatus.home-operations.com/enabled: "true"
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 96Mi
+  limits:
+    memory: 192Mi

@@ -43,6 +43,7 @@ ipFamily:
   policy: PreferDualStack
 
 logLevel: warning
+
 metrics:
   enabled: true
 
@@ -55,18 +56,76 @@ existingSecretSecretKey: harbor-secrets
 core:
   existingSecret: harbor-secrets
   existingXsrfSecret: harbor-secrets
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
 
 jobservice:
   existingSecret: harbor-secrets
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
+portal:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
 
 registry:
   existingSecret: harbor-secrets
   credentials:
     username: harbor_registry_user
     existingSecret: harbor-secrets
+  registry:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 512Mi
+  controller:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        memory: 128Mi
+
+database:
+  internal:
+    resources:
+      requests:
+        cpu: 25m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
+
+redis:
+  internal:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
 
 trivy:
   severity: "LOW,MEDIUM,HIGH,CRITICAL"
+  resources:
+    requests:
+      cpu: 25m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
 
 # system settings manual configuration
 # projectCreationRestriction: admin-only
@@ -80,6 +139,6 @@ trivy:
 #  keepDays: 7
 #  event types: all
 
-# interrogtation services manual configuration
+# interrogation services manual configuration
 # vulnerability:
 #  schedule: daily

@@ -6,3 +6,4 @@ resources:
   - ./namespace.yaml
   - ./extensions/ks.yaml
   - ./app/ks.yaml
+  - ./applications/ks.yaml
