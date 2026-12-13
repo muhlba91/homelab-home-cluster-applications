@@ -61,7 +61,12 @@ drivers:
             memory: 100Mi
         addons: {}
         liveness: {}
-        logRotator: {}
+        logRotator:
+          requests:
+            cpu: 3m
+            memory: 8Mi
+          limits:
+            memory: 16Mi
     nodePlugin:
       priorityClassName: system-node-critical
       resources:
@@ -79,7 +84,12 @@ drivers:
             memory: 16Mi
         addons: {}
         liveness: {}
-        logRotator: {}
+        logRotator:
+          requests:
+            cpu: 3m
+            memory: 8Mi
+          limits:
+            memory: 16Mi
 
   cephfs:
     enabled: true
@@ -122,7 +132,12 @@ drivers:
         omapGenerator: {}
         addons: {}
         liveness: {}
-        logRotator: {}
+        logRotator:
+          requests:
+            cpu: 3m
+            memory: 8Mi
+          limits:
+            memory: 16Mi
     nodePlugin:
       resources:
         plugin:
@@ -139,7 +154,12 @@ drivers:
             memory: 16Mi
         addons: {}
         liveness: {}
-        logRotator: {}
+        logRotator:
+          requests:
+            cpu: 3m
+            memory: 8Mi
+          limits:
+            memory: 16Mi
 
   nfs:
     enabled: false
