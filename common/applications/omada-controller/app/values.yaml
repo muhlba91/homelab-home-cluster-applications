@@ -44,7 +44,7 @@ controllers:
         securityContext:
           capabilities:
             add:
-              - CAP_NET_BIND_SERVICE
+              - NET_BIND_SERVICE
 
         resources:
           requests:
@@ -129,6 +129,8 @@ persistence:
     storageClass: ${DEFAULT_STORAGE_CLASS}
     accessMode: ReadWriteOnce
     size: 5Gi
+    # keep controller data across Helm uninstalls
+    retain: true
     globalMounts:
       - path: /opt/tplink/EAPController/data
   logs:
@@ -137,5 +139,7 @@ persistence:
     storageClass: ${DEFAULT_STORAGE_CLASS}
     accessMode: ReadWriteOnce
     size: 256Mi
+    # keep controller logs across Helm uninstalls
+    retain: true
     globalMounts:
       - path: /opt/tplink/EAPController/logs

@@ -54,6 +54,7 @@ service:
 serviceAccount:
   mcp-server-kubernetes:
     enabled: true
+
 rbac:
   roles:
     mcp-kubernetes-readonly:
@@ -184,7 +185,7 @@ persistence:
     enabled: true
     type: configMap
     name: mcp-server-kubernetes-config
-    defaultMode: 511
+    defaultMode: 0o444
     advancedMounts:
       main:
         server:

@@ -96,8 +96,8 @@ controllers:
       002-backup-restore:
         image:
           repository: alpine
-          tag: 3.25
           pullPolicy: IfNotPresent
+          tag: 3.25.0
         command:
           - /scripts/backup_restore.sh
         env: *app-env
@@ -176,6 +176,7 @@ route:
         backendRefs:
           - identifier: home-assistant
             port: 8123
+
 rawResources:
   internal-listeners:
     manifest:
@@ -227,7 +228,8 @@ persistence:
     storageClass: ${DEFAULT_STORAGE_CLASS}
     accessMode: ReadWriteOnce
     size: 1Gi
-    retain: false
+    # keep Home Assistant state across Helm uninstalls
+    retain: true
   config-state:
     enabled: true
     type: emptyDir
@@ -242,7 +244,7 @@ persistence:
     enabled: true
     type: configMap
     name: home-assistant-scripts
-    defaultMode: 0o777
+    defaultMode: 0o555
   gcp-credentials:
     enabled: true
     type: secret

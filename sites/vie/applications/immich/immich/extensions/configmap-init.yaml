@@ -6,12 +6,12 @@ metadata:
 data:
   create-data-directories.sh: |
     #!/bin/sh
-    set -euo pipefail
+    set -eu
 
-    mkdir -p /data/upload || true
+    mkdir -p /data/upload
 
-    mkdir -p /data/external/daniel || true
+    mkdir -p /data/external/daniel
     chown -R 1000:1000 /data/external/daniel
 
-    mkdir -p /data/external/kasia || true
+    mkdir -p /data/external/kasia
     chown -R 1000:1000 /data/external/kasia

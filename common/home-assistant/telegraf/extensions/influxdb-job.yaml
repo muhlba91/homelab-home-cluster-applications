@@ -36,4 +36,4 @@ spec:
         - name: scripts
           configMap:
             name: telegraf-scripts
-            defaultMode: 511
+            defaultMode: 0o555

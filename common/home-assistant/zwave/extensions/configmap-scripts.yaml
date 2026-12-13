@@ -6,102 +6,111 @@ metadata:
 data:
   backup_restore.sh: |
     #!/bin/sh
-    set -euo pipefail
+    set -eu
 
-    apk add --no-cache jq curl
+    apk add --no-cache jq curl s3cmd
 
-    #region global configuration
     URL="http://home-assistant-zwave-zwave-js:8091/api"
     S3_ASSETS_BUCKET_BACKUP_PATH="$${S3_ASSETS_BUCKET}/$${S3_ASSETS_BUCKET_PATH}/zwave"
-    #endregion
+    # renovate: datasource=github-releases packageName=kubernetes/kubernetes
+    KUBECTL_VERSION="v1.37.4"
 
-    #region functions
-    function restart() {
-      echo "application will be restarted..."
+    S3CFG=$(mktemp)
+    trap 'rm -f "$${S3CFG}" backup.zip kubectl' EXIT
+    chmod 600 "$${S3CFG}"
+    cat >"$${S3CFG}" <<EOF
+    [default]
+    access_key = $${SCW_ACCESS_KEY}
+    secret_key = $${SCW_SECRET_KEY}
+    bucket_location = $${SCW_DEFAULT_REGION}
+    host_base = s3.$${SCW_DEFAULT_REGION}.scw.cloud
+    host_bucket = %(bucket)s.s3.$${SCW_DEFAULT_REGION}.scw.cloud
+    use_https = True
+    EOF
 
-      kubectl -n home-assistant-zwave delete pod -l app.kubernetes.io/name=home-assistant-zwave
+    restart() {
+      curl -fsSLo kubectl "https://dl.k8s.io/release/$${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
+      install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+      rm -f kubectl
 
-      echo "application restarted."
+      echo "restarting application"
+      kubectl -n home-assistant-zwave delete pod -l app.kubernetes.io/name=home-assistant-zwave,app.kubernetes.io/controller=main
+      echo "application restarted"
     }
 
-    function backup() {
-      echo "backing up..."
+    backup() {
+      echo "backing up"
 
       # download backup
-      token=$(curl -fsS -X POST $${URL}/authenticate -d "{ \"username\": \"$${ZWAVE_USERNAME}\", \"password\": \"$${ZWAVE_PASSWORD}\" }" -H "Content-Type: application/json" | jq -c '.user.token' -r)
-      if [[ -z "$${token}" || "$${token}" == "null" ]]; then
-        echo "backup error: authentication failed."
+      payload=$(jq -n --arg username "$${ZWAVE_USERNAME}" --arg password "$${ZWAVE_PASSWORD}" '{username: $username, password: $password}')
+      token=$(curl -fsS --max-time 30 -X POST "$${URL}/authenticate" -d "$${payload}" -H "Content-Type: application/json" | jq -r '.user.token // empty')
+      if [ -z "$${token}" ]; then
+        echo "backup error: authentication failed" >&2
         exit 1
       fi
       rm -f backup.zip
-      curl -fsS $${URL}/store/backup -H "Authorization: Bearer $${token}" -H "Accept: application/json" -o backup.zip
+      curl -fsS --max-time 60 "$${URL}/store/backup" -H "Authorization: Bearer $${token}" -H "Accept: application/json" -o backup.zip
 
       # never overwrite the last good backup in S3 with an error body or an empty archive
-      if ! unzip -l backup.zip > /dev/null 2>&1; then
-        echo "backup error: downloaded backup.zip is not a valid archive; keeping the previous backup."
+      if ! unzip -l backup.zip >/dev/null 2>&1; then
+        echo "backup error: downloaded backup.zip is not a valid archive; keeping previous backup" >&2
         exit 1
       fi
       entries=$(unzip -l backup.zip | tail -n 1 | awk '{print $$2}')
-      if ! [ "$${entries}" -ge 1 ] 2> /dev/null; then
-        echo "backup error: downloaded backup.zip is empty; keeping the previous backup."
+      if ! [ "$${entries}" -ge 1 ] 2>/dev/null; then
+        echo "backup error: downloaded backup.zip is empty; keeping previous backup" >&2
         exit 1
       fi
 
       # upload backup to S3
-      s3cmd --access_key=$${SCW_ACCESS_KEY} --secret_key="$${SCW_SECRET_KEY}" --host="https://s3.$${SCW_DEFAULT_REGION}.scw.cloud" --host-bucket="https://%(bucket)s.s3.$${SCW_DEFAULT_REGION}.scw.cloud" sync backup.zip s3://$${S3_ASSETS_BUCKET_BACKUP_PATH}/
+      s3cmd -c "$${S3CFG}" sync backup.zip "s3://$${S3_ASSETS_BUCKET_BACKUP_PATH}/"
 
-      echo "backed up and uploaded to s3://$${S3_ASSETS_BUCKET_BACKUP_PATH}/backup.zip."
+      echo "backed up and uploaded to s3://$${S3_ASSETS_BUCKET_BACKUP_PATH}/backup.zip"
     }
 
-    function restore() {
-      echo "restoring from s3://$${S3_ASSETS_BUCKET_BACKUP_PATH}/backup.zip..."
+    restore() {
+      echo "restoring from s3://$${S3_ASSETS_BUCKET_BACKUP_PATH}/backup.zip"
 
       # download backup from S3
-      s3cmd --access_key=$${SCW_ACCESS_KEY} --secret_key="$${SCW_SECRET_KEY}" --host="https://s3.$${SCW_DEFAULT_REGION}.scw.cloud" --host-bucket="https://%(bucket)s.s3.$${SCW_DEFAULT_REGION}.scw.cloud" --recursive --force get s3://$${S3_ASSETS_BUCKET_BACKUP_PATH}/backup.zip ./
+      s3cmd -c "$${S3CFG}" --recursive --force get "s3://$${S3_ASSETS_BUCKET_BACKUP_PATH}/backup.zip" ./
 
       # restore backup
-      restore=$(curl -s -X POST $${URL}/store/upload -F "restore=true" -F "upload=@backup.zip" -H "Accept: application/json" -H "Content-Type: multipart/form-data")
-      if [[ `echo $${restore} | jq -c '.success' -r` == "true" ]]; then
-        echo "restore successful."
-        # ATTENTION: the application MUST be restarted afterwards to load the new configuration!
+      restore_resp=$(curl -sS --max-time 60 -X POST "$${URL}/store/upload" -F "restore=true" -F "upload=@backup.zip" -H "Accept: application/json" -H "Content-Type: multipart/form-data")
+      if [ "$(printf '%s' "$${restore_resp}" | jq -r '.success')" = "true" ]; then
+        echo "restore successful"
+        # restart the pod so it reloads the restored store
         restart
       else
-        echo "restore error: `echo $${restore} | jq -c '.message' -r`"
+        err_msg=$(printf '%s' "$${restore_resp}" | jq -r '.message // "unknown error"')
+        echo "restore error: $${err_msg}" >&2
         exit 1
       fi
     }
-    #endregion
 
-    #region install packages
-    apk --no-cache add jq curl s3cmd
-    curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
-    install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
-    #endregion
-
-    #region log configuration
     echo "using endpoint: $${URL}"
     echo "using S3 bucket and path: $${S3_ASSETS_BUCKET_BACKUP_PATH}"
-    #endregion
 
-    #region wait for API readiness
-    echo "waiting for API readiness..."
-    while [[ ! `curl -s $${URL}/auth-enabled -H "Accept: application/json"` ]]; do
+    echo "waiting for API readiness"
+    attempts=0
+    until curl -fsS --max-time 5 "$${URL}/auth-enabled" -H "Accept: application/json" >/dev/null; do
+      attempts=$((attempts + 1))
+      if [ "$${attempts}" -ge 60 ]; then
+        echo "error: timed out waiting for API readiness" >&2
+        exit 1
+      fi
       sleep 1
     done
-    echo "API is ready."
-    #endregion
+    echo "API is ready"
 
-    #region authentication check
-    auth_enabled=$(curl -s $${URL}/auth-enabled -H "Accept: application/json" | jq -c '.data' -r)
+    auth_enabled=$(curl -fsS --max-time 10 "$${URL}/auth-enabled" -H "Accept: application/json" | jq -r '.data')
     echo "detected authentication: $${auth_enabled}"
-    #endregion
 
-    #region backup or restore
-    # if authentication is enabled, we need to perform a backup
-    # otherwise, we have a new (empty) setup and can restore
-    if [[ "$${auth_enabled}" == "true" ]]; then
+    # if authentication is enabled, perform a backup; if explicitly disabled, restore a fresh setup
+    if [ "$${auth_enabled}" = "true" ]; then
       backup
-    else
+    elif [ "$${auth_enabled}" = "false" ]; then
       restore
+    else
+      echo "error: unexpected auth_enabled value: $${auth_enabled}" >&2
+      exit 1
     fi
-    #endregion

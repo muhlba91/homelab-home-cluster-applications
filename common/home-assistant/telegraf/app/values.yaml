@@ -43,30 +43,19 @@ controllers:
               periodSeconds: 5
 
     initContainers:
-      plugins:
-        image:
-          repository: alpine
-          tag: 3.25
-          pullPolicy: IfNotPresent
-        command:
-          - /scripts/plugins.sh
-        resources:
-          requests:
-            cpu: 10m
-            memory: 64Mi
-          limits:
-            cpu: 100m
-            memory: 128Mi
       grafana:
         image:
           repository: alpine/k8s
-          tag: 1.37.4
           pullPolicy: IfNotPresent
+          tag: 1.37.4
+
         command:
           - /scripts/grafana.sh
+
         envFrom:
           - secretRef:
               name: influxdb-token
+
         resources:
           requests:
             cpu: 10m
@@ -113,18 +102,16 @@ persistence:
     enabled: true
     type: configMap
     name: telegraf-scripts
-    defaultMode: 511
+    defaultMode: 0o555
     advancedMounts:
       main:
-        plugins:
-          - path: /scripts
         grafana:
           - path: /scripts
   grafana-datasources:
     enabled: true
     type: configMap
     name: grafana-datasources
-    defaultMode: 511
+    defaultMode: 0o444
     advancedMounts:
       main:
         grafana:
@@ -141,7 +128,18 @@ rbac:
           resources:
             - secrets
           verbs:
-            - "*"
+            - create
+        - apiGroups:
+            - ""
+          resources:
+            - secrets
+          resourceNames:
+            - influxdb-token
+            - home-assistant-influxdb-grafana
+          verbs:
+            - get
+            - update
+            - patch
   bindings:
     secrets:
       enabled: true

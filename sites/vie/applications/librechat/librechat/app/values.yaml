@@ -89,13 +89,11 @@ service:
     controller: main
     annotations:
       gatus.home-operations.com/enabled: "true"
-    # ipFamilyPolicy: PreferDualStack
     ports:
       http:
         port: 3080
   rag-api:
     controller: rag-api
-    # ipFamilyPolicy: PreferDualStack
     ports:
       http:
         port: 8000
@@ -122,6 +120,7 @@ route:
         backendRefs:
           - identifier: librechat
             port: 3080
+
 rawResources:
   listeners:
     manifest:
@@ -185,7 +184,7 @@ persistence:
     enabled: true
     type: configMap
     name: librechat-config
-    defaultMode: 511
+    defaultMode: 0o444
     advancedMounts:
       main:
         librechat:

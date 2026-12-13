@@ -15,7 +15,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: backup
-          image: alpine:3.25
+          image: alpine:3.25.0
           imagePullPolicy: IfNotPresent
           command:
             - /scripts/backup_restore.sh
@@ -36,4 +36,4 @@ spec:
         - name: scripts
           configMap:
             name: zwave-js-scripts
-            defaultMode: 511
+            defaultMode: 0o555

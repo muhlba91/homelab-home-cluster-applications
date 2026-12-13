@@ -4,34 +4,45 @@ kind: ConfigMap
 metadata:
   name: telegraf-scripts
 data:
-  plugins.sh: |
-    #!/bin/sh
-    set -eu
-
-    # install required tools
-    apk add --no-cache curl
   grafana.sh: |
     #!/bin/sh
     set -eu
 
+    : "$${TELEGRAF_INFLUXDB_TOKEN:?}"
+
     for datasource in /grafana-datasources/*; do
-      name=$(basename $${datasource})
-      cp $${datasource} /tmp/datasource-$${name}
+      name=$(basename "$${datasource}")
+      out="/tmp/datasource-$${name}"
 
-      sed "s/#TELEGRAF_INFLUXDB_TOKEN#/$${TELEGRAF_INFLUXDB_TOKEN}/g" -r -i /tmp/datasource-$${name}
+      # use awk with ENVIRON so tokens containing /, &, or \ are substituted literally
+      awk '{
+        tok = ENVIRON["TELEGRAF_INFLUXDB_TOKEN"]
+        while ((idx = index($$0, "#TELEGRAF_INFLUXDB_TOKEN#")) > 0) {
+          $$0 = substr($$0, 1, idx - 1) tok substr($$0, idx + 25)
+        }
+        print
+      }' "$${datasource}" >"$${out}"
 
-      kubectl apply -f /tmp/datasource-$${name}
+      kubectl apply -f "$${out}"
     done
   influxdb.sh: |
-    #!/bin/bash
-    set -eu
+    #!/usr/bin/env bash
+    set -euo pipefail
 
-    # install required tools
+    # renovate: datasource=github-releases packageName=kubernetes/kubernetes
+    KUBECTL_VERSION="v1.37.4"
+
     apt-get update && apt-get install -y --no-install-recommends jq curl && rm -rf /var/lib/apt/lists/*
-    curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+    curl -fsSLo kubectl "https://dl.k8s.io/release/$${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
     chmod +x kubectl
 
-    while [[ ! `curl -s $${INFLUX_HOST}` ]]; do
+    attempts=0
+    until curl -fsS --max-time 5 "$${INFLUX_HOST}/health" >/dev/null; do
+      attempts=$((attempts + 1))
+      if [[ "$${attempts}" -ge 60 ]]; then
+        echo "error: timed out waiting for InfluxDB at $${INFLUX_HOST}" >&2
+        exit 1
+      fi
       sleep 1
     done
 
@@ -40,12 +51,12 @@ data:
     HOME_ASSISTANT_BUCKET=$(influx bucket list --name home-assistant --hide-headers --json | jq -r ".[0].id")
 
     # create user
-    influx user create --name home-assistant --password $${INFLUXDB_HOME_ASSISTANT_PASSWORD} || true
+    influx user create --name home-assistant --password "$${INFLUXDB_HOME_ASSISTANT_PASSWORD}" || true
 
     # create token
     HOME_ASSISTANT_TOKEN=$(influx auth list --json | jq -r '.[] | select(.description | match("Home Assistant Telegraf Token")).token')
-    if [[ -z "$HOME_ASSISTANT_TOKEN" ]]; then
-      HOME_ASSISTANT_TOKEN=$(influx auth create --read-bucket $${HOME_ASSISTANT_BUCKET} --write-bucket $${HOME_ASSISTANT_BUCKET} --description "Home Assistant Telegraf Token" --user home-assistant --json | jq -r ".token")
+    if [[ -z "$${HOME_ASSISTANT_TOKEN}" ]]; then
+      HOME_ASSISTANT_TOKEN=$(influx auth create --read-bucket "$${HOME_ASSISTANT_BUCKET}" --write-bucket "$${HOME_ASSISTANT_BUCKET}" --description "Home Assistant Telegraf Token" --user home-assistant --json | jq -r ".token")
     fi
 
     # store token in secret

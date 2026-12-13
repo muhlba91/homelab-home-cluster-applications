@@ -4,7 +4,7 @@ global:
   alwaysAppendIdentifierToResourceName: true
 
 defaultPodOptions:
-  automountServiceAccountToken: true
+  automountServiceAccountToken: false
 
 controllers:
   main:
@@ -16,24 +16,7 @@ controllers:
         image:
           repository: tsightler/ring-mqtt
           pullPolicy: IfNotPresent
-          tag: 5.9.3@sha256:4a4e0db460d7023aa5851ff25491401fd23b2fd153b7269af481f0953cd6f00a
-
-        env:
-          - name: DATA_PATH
-            value: /config
-          - name: GOOGLE_APPLICATION_CREDENTIALS
-            value: /gcp-credentials/credentials.json
-          - name: GOOGLE_CREDENTIALS
-            valueFrom:
-              secretKeyRef:
-                name: ring-mqtt-gcp-credentials
-                key: credentials.json
-
-        envFrom:
-          - secretRef:
-              name: ring-mqtt-backup
-          - configMapRef:
-              name: ring-mqtt-git
+          tag: 5.9.3
 
         resources:
           requests:
@@ -46,16 +29,19 @@ controllers:
       backup-restore:
         image:
           repository: alpine
-          tag: 3.25
           pullPolicy: IfNotPresent
+          tag: 3.25.0
+
         command:
           - /scripts/backup_restore.sh
           - "true"
+
         envFrom:
           - secretRef:
               name: ring-mqtt-backup
           - configMapRef:
               name: ring-mqtt-git
+
         env:
           - name: DATA_PATH
             value: /data
@@ -66,6 +52,7 @@ controllers:
               secretKeyRef:
                 name: ring-mqtt-gcp-credentials
                 key: credentials.json
+
         resources:
           requests:
             cpu: 3m
@@ -78,7 +65,7 @@ controllers:
     type: cronjob
     cronjob:
       concurrencyPolicy: Replace
-      schedule: 0 0 * * *
+      schedule: "20 1 * * *"
       successfulJobsHistory: 3
       failedJobsHistory: 3
       startingDeadlineSeconds: 30
@@ -99,15 +86,18 @@ controllers:
       backup:
         image:
           repository: alpine
-          tag: 3.25
           pullPolicy: IfNotPresent
+          tag: 3.25.0
+
         command:
           - /scripts/backup_restore.sh
+
         envFrom:
           - secretRef:
               name: ring-mqtt-backup
           - configMapRef:
               name: ring-mqtt-git
+
         env:
           - name: DATA_PATH
             value: /data
@@ -118,6 +108,7 @@ controllers:
               secretKeyRef:
                 name: ring-mqtt-gcp-credentials
                 key: credentials.json
+
         resources:
           requests:
             cpu: 100m
@@ -126,9 +117,6 @@ controllers:
             cpu: "1"
             memory: 256Mi
 
-serviceAccount:
-  home-assistant-ring-mqtt: {}
-
 persistence:
   data:
     enabled: true
@@ -136,12 +124,13 @@ persistence:
     storageClass: ${DEFAULT_STORAGE_CLASS}
     accessMode: ReadWriteOnce
     size: 32Mi
-    retain: false
+    # keep Ring state across Helm uninstalls so auth tokens are not lost
+    retain: true
   scripts:
     enabled: true
     type: configMap
     name: ring-mqtt-scripts
-    defaultMode: 0o0777
+    defaultMode: 0o555
   gcp-credentials:
     enabled: true
     type: secret

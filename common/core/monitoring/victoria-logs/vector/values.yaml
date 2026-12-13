@@ -28,7 +28,7 @@ customConfig:
         pod_owner: ""
         pod_uid: ""
     mikrotik_syslog:
-      # Old BSD Syslog (MikroTik)
+      # old BSD syslog (MikroTik)
       type: syslog
       address: 0.0.0.0:514
       mode: udp
@@ -102,7 +102,6 @@ customConfig:
         }
         .service = .kubernetes.pod_labels."app.kubernetes.io/name" ||
                   .kubernetes.pod_labels."app.kubernetes.io/instance" ||
-                  .kubernetes.pod_labels.app ||
                   .kubernetes.container_name ||
                   "unknown-service"
         .pod = .kubernetes.pod_name || "unknown-pod"

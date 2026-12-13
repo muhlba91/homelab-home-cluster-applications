@@ -16,7 +16,7 @@ controllers:
         image:
           repository: zwavejs/zwave-js-ui
           pullPolicy: IfNotPresent
-          tag: 11.28.0@sha256:c57c3d822a232d8ac8f3486924c69ea31922be6306fe521f09defb94811d453a
+          tag: 11.28.0
 
         envFrom:
           - secretRef:
@@ -58,7 +58,7 @@ controllers:
       identifier: home-assistant-zwave
     cronjob:
       concurrencyPolicy: Replace
-      schedule: 0 0 * * *
+      schedule: "10 1 * * *"
       successfulJobsHistory: 3
       failedJobsHistory: 3
       startingDeadlineSeconds: 30
@@ -69,13 +69,16 @@ controllers:
       backup:
         image:
           repository: alpine
-          tag: 3.25
           pullPolicy: IfNotPresent
+          tag: 3.25.0
+
         command:
           - /scripts/backup_restore.sh
+
         envFrom:
           - secretRef:
               name: zwave-js-backup
+
         resources:
           requests:
             cpu: 14m
@@ -120,6 +123,7 @@ route:
         backendRefs:
           - identifier: zwave-js
             port: 8091
+
 rawResources:
   listeners:
     manifest:
@@ -150,7 +154,8 @@ persistence:
     storageClass: ${DEFAULT_STORAGE_CLASS}
     accessMode: ReadWriteOnce
     size: 512Mi
-    retain: false
+    # keep Z-Wave store across Helm uninstalls to avoid re-pairing devices
+    retain: true
     advancedMounts:
       main:
         zwave-js:
@@ -168,7 +173,7 @@ persistence:
     enabled: true
     type: configMap
     name: zwave-js-scripts
-    defaultMode: 511
+    defaultMode: 0o555
     advancedMounts:
       backup:
         backup:
@@ -185,7 +190,10 @@ rbac:
           resources:
             - pods
           verbs:
-            - "*"
+            - get
+            - list
+            - watch
+            - delete
   bindings:
     backup-restore:
       enabled: true

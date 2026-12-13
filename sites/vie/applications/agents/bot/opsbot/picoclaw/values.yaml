@@ -13,32 +13,39 @@ controllers:
       init:
         image:
           repository: alpine
-          tag: 3.25
           pullPolicy: IfNotPresent
+          tag: 3.25.0
+
         command:
           - /scripts/sync.sh
-        env:
-          - name: DATA_PATH
-            value: /root/.picoclaw
-          - name: AGENT_ID
-            value: opsbot
+
         envFrom: &envFrom
           - configMapRef:
               name: agents-git-repo
           - secretRef:
               name: bot-opsbot-picoclaw-secrets-env
+
+        env:
+          - name: DATA_PATH
+            value: /root/.picoclaw
+          - name: AGENT_ID
+            value: opsbot
+
         resources:
           requests:
             cpu: 5m
             memory: 24Mi
           limits:
             memory: 64Mi
+
     containers:
       server:
         image:
           repository: ghcr.io/sipeed/picoclaw
           pullPolicy: IfNotPresent
           tag: v0.3.1
+
+        envFrom: *envFrom
 
         env:
           - name: PICOCLAW_CONFIG
@@ -49,7 +56,13 @@ controllers:
             value: /root/.picoclaw
           - name: AGENT_ID
             value: opsbot
-        envFrom: *envFrom
+
+        resources:
+          requests:
+            cpu: 4m
+            memory: 49Mi
+          limits:
+            memory: 64Mi
 
         probes:
           liveness: &probe
@@ -65,13 +78,6 @@ controllers:
               failureThreshold: 3
           readiness: *probe
 
-        resources:
-          requests:
-            cpu: 4m
-            memory: 49Mi
-          limits:
-            memory: 64Mi
-
 service:
   bot-opsbot-picoclaw:
     controller: main
@@ -85,6 +91,7 @@ service:
 serviceAccount:
   bot-opsbot:
     enabled: true
+
 rbac:
   roles:
     bot-opsbot-restart-self:
@@ -117,12 +124,14 @@ persistence:
     storageClass: ${DEFAULT_STORAGE_CLASS}
     accessMode: ReadWriteOnce
     size: 1Gi
+    # keep opsbot workspace state across Helm uninstalls
+    retain: true
     globalMounts:
       - path: /root/.picoclaw
   scripts:
     enabled: true
     type: configMap
     name: agents-scripts
-    defaultMode: 0o777
+    defaultMode: 0o555
     globalMounts:
       - path: /scripts

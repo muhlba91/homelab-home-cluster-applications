@@ -69,14 +69,17 @@ controllers:
       create-data-directories:
         image:
           repository: busybox
-          tag: 1.38
           pullPolicy: IfNotPresent
+          tag: 1.38.0
+
         command:
           - sh
           - -c
           - "/init/create-data-directories.sh"
+
         securityContext:
           runAsUser: 0
+
         resources:
           requests:
             cpu: 10m
@@ -84,6 +87,7 @@ controllers:
           limits:
             cpu: 100m
             memory: 32Mi
+
   machine-learning:
     enabled: true
     pod:
@@ -281,7 +285,6 @@ service:
         port: 3003
   samba-daniel:
     controller: samba-daniel
-    # ipFamilyPolicy: PreferDualStack
     type: LoadBalancer
     loadBalancerClass: ${CILIUM_LB_CLASS}
     externalTrafficPolicy: Local
@@ -316,7 +319,6 @@ service:
         targetPort: 5355
   samba-kasia:
     controller: samba-kasia
-    # ipFamilyPolicy: PreferDualStack
     type: LoadBalancer
     loadBalancerClass: ${CILIUM_LB_CLASS}
     externalTrafficPolicy: Local
@@ -372,6 +374,7 @@ route:
         backendRefs:
           - identifier: immich
             port: 2283
+
 rawResources:
   listeners:
     manifest:
@@ -430,7 +433,7 @@ persistence:
     enabled: true
     type: secret
     name: immich-config
-    defaultMode: 511
+    defaultMode: 0o444
     advancedMounts:
       main:
         immich:
@@ -453,7 +456,7 @@ persistence:
     enabled: true
     type: configMap
     name: immich-init
-    defaultMode: 511
+    defaultMode: 0o555
     advancedMounts:
       main:
         create-data-directories:
