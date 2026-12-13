@@ -3,10 +3,25 @@ driver:
   enabled: false
 
 toolkit:
-  enabled: false
-
-hostPaths:
-  driverInstallDir: /usr/local
+  enabled: true
+  # /usr is read-only on Flatcar
+  installDir: /opt/nvidia
+  env:
+    - name: CONTAINERD_CONFIG
+      value: /var/lib/rancher/k3s/agent/etc/containerd/config.toml
+    # read the k3s containerd config, not Flatcar's own containerd defaults
+    - name: RUNTIME_CONFIG_SOURCE
+      value: file=/var/lib/rancher/k3s/agent/etc/containerd/config.toml
+    - name: RUNTIME_DROP_IN_CONFIG
+      value: /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.d/99-nvidia.toml
+    - name: CONTAINERD_SOCKET
+      value: /run/k3s/containerd/containerd.sock
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
 
 operator:
   resources:
@@ -82,11 +97,6 @@ devicePlugin:
           migStrategy: "none"
           failOnInitError: false
           nvidiaDriverRoot: "/"
-          plugin:
-            passDeviceSpecs: false
-            deviceListStrategy:
-              - envvar
-            deviceIDStrategy: uuid
         sharing:
           timeSlicing:
             renameByDefault: false
