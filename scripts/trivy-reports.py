@@ -1,17 +1,5 @@
 #!/usr/bin/env python3
-"""
-scripts/trivy-reports.py
-
-Manual/ad-hoc tool — NOT part of GitOps reconciliation.
-Generates a point-in-time markdown snapshot of trivy-operator findings,
-written to trivy-reports/ (gitignored) at the repo root.
-
-Stdlib only — no pip installs required.
-
-Usage:
-    ./scripts/trivy-reports.py              # default score threshold (7.0)
-    ./scripts/trivy-reports.py 8.5          # custom threshold
-"""
+"""Generate a Markdown snapshot of trivy-operator findings from the current context."""
 
 import argparse
 import json
@@ -20,20 +8,31 @@ import subprocess
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import NoReturn
 
-MAX_LISTED_IMAGES = 5
+MAX_LISTED_ITEMS = 5
 
-# Namespaces whose critical/high config-audit findings are expected by design
-# (CNI, storage operator) and therefore separated into a low-priority subsection.
+# namespaces whose critical/high config-audit findings are expected by design
+# (CNI, storage operator) and therefore separated into a low-priority subsection
 STRUCTURAL_NAMESPACES: frozenset[str] = frozenset({"cilium", "rook-ceph"})
 
+SEVERITY_RANK: dict[str, int] = {
+    "CRITICAL": 4,
+    "HIGH": 3,
+    "MEDIUM": 2,
+    "LOW": 1,
+    "UNKNOWN": 0,
+}
 
-def die(msg: str) -> None:
+
+def _die(msg: str) -> NoReturn:
     print(f"error: {msg}", file=sys.stderr)
     sys.exit(1)
 
 
-def kubectl_json(*args: str) -> dict:
+def _kubectl_items(
+    *args: str, required: bool = True
+) -> tuple[list[dict[str, object]], str | None]:
     result = subprocess.run(
         ["kubectl", *args, "-o", "json"],
         capture_output=True,
@@ -41,11 +40,16 @@ def kubectl_json(*args: str) -> dict:
         check=False,
     )
     if result.returncode != 0:
-        die(f"kubectl {' '.join(args)} failed: {result.stderr.strip()}")
-    return json.loads(result.stdout)
+        err = result.stderr.strip() or f"exit code {result.returncode}"
+        msg = f"kubectl {' '.join(args)} failed: {err}"
+        if required:
+            _die(msg)
+        print(f"warning: {msg}", file=sys.stderr)
+        return [], err
+    return json.loads(result.stdout).get("items") or [], None
 
 
-def current_context() -> str:
+def _current_context() -> str:
     result = subprocess.run(
         ["kubectl", "config", "current-context"],
         capture_output=True,
@@ -55,14 +59,23 @@ def current_context() -> str:
     return result.stdout.strip() if result.returncode == 0 else "unknown"
 
 
-def md_table(headers: list[str], rows: list[list[str]]) -> str:
-    """Compact-style markdown table (no space padding around pipes),
-    consistent across header/separator/data rows — satisfies MD060."""
+def _format_image(artifact: dict[str, object]) -> str:
+    repo = str(artifact.get("repository") or "?")
+    tag = artifact.get("tag")
+    digest = artifact.get("digest")
+    if tag:
+        return f"{repo}:{tag}"
+    if digest:
+        return f"{repo}@{digest}"
+    return repo
+
+
+def _md_table(headers: list[str], rows: list[list[object]]) -> str:
     if not rows:
         return "_No entries._\n"
 
-    def esc(cell) -> str:
-        return str(cell).replace("|", "\\|").replace("\n", " ")
+    def esc(cell: object) -> str:
+        return str(cell).replace("|", "\\|").replace("\r", "").replace("\n", " ")
 
     header_line = "|" + "|".join(esc(h) for h in headers) + "|"
     sep_line = "|" + "|".join("---" for _ in headers) + "|"
@@ -72,14 +85,20 @@ def md_table(headers: list[str], rows: list[list[str]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def truncated_image_list(images: list[str]) -> str:
-    if len(images) <= MAX_LISTED_IMAGES:
-        return ", ".join(images)
-    shown = ", ".join(images[:MAX_LISTED_IMAGES])
-    return f"{shown}, +{len(images) - MAX_LISTED_IMAGES} more"
+def _unavailable(err: str) -> str:
+    clean = err.replace("\r", "").replace("\n", " ")
+    return f"_Unavailable: {clean}_\n"
+
+
+def _truncated_list(items: list[str]) -> str:
+    if len(items) <= MAX_LISTED_ITEMS:
+        return ", ".join(items)
+    shown = ", ".join(items[:MAX_LISTED_ITEMS])
+    return f"{shown}, +{len(items) - MAX_LISTED_ITEMS} more"
 
 
 def main() -> None:
+    """Query trivy-operator CRDs and write a Markdown report to trivy-reports/."""
     parser = argparse.ArgumentParser(
         description="Snapshot trivy-operator findings as markdown."
     )
@@ -93,7 +112,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if not shutil.which("kubectl"):
-        die("missing dependency: kubectl")
+        _die("missing dependency: kubectl")
 
     crd_check = subprocess.run(
         ["kubectl", "get", "crd", "vulnerabilityreports.aquasecurity.github.io"],
@@ -102,7 +121,7 @@ def main() -> None:
         check=False,
     )
     if crd_check.returncode != 0:
-        die(f"trivy-operator CRDs not found in current context ({current_context()})")
+        _die(f"trivy-operator CRDs not found in current context ({_current_context()})")
 
     script_dir = Path(__file__).resolve().parent
     repo_root = script_dir.parent
@@ -111,233 +130,288 @@ def main() -> None:
     now_utc = datetime.now(UTC)
     out_path = out_dir / f"trivy-reports-{now_utc.strftime('%Y%m%d-%H%M')}.md"
 
-    sections: list[str] = []
+    sections: list[tuple[str, str]] = []
 
-    # --- gather data ---
-    compliance = kubectl_json("get", "clustercompliancereports").get("items", [])
-    cluster_rbac = kubectl_json("get", "clusterrbacassessmentreports").get("items", [])
-    vuln_reports = kubectl_json("get", "vulnerabilityreports", "-A").get("items", [])
-    secret_reports = kubectl_json("get", "exposedsecretreports", "-A").get("items", [])
-    ns_rbac = kubectl_json("get", "rbacassessmentreports", "-A").get("items", [])
-    config_audit = kubectl_json("get", "configauditreports", "-A").get("items", [])
-
-    # === 1. Compliance summary (quick glance) ===
-    rows = []
-    for item in compliance:
-        summary = (item.get("status") or {}).get("summary")
-        name = item["metadata"]["name"]
-        if summary:
-            rows.append(
-                [name, summary.get("passCount", "-"), summary.get("failCount", "-")]
-            )
-        else:
-            rows.append([name, "no data yet", "no data yet"])
-    sections.append(
-        (
-            "Compliance summary (CIS / NSA / PSS)",
-            md_table(["Framework", "Pass", "Fail"], rows),
-        )
+    compliance, compliance_err = _kubectl_items(
+        "get", "clustercompliancereports", required=False
+    )
+    cluster_rbac, cluster_rbac_err = _kubectl_items(
+        "get", "clusterrbacassessmentreports", required=False
+    )
+    vuln_reports, _ = _kubectl_items("get", "vulnerabilityreports", "-A")
+    secret_reports, secret_err = _kubectl_items(
+        "get", "exposedsecretreports", "-A", required=False
+    )
+    ns_rbac, ns_rbac_err = _kubectl_items(
+        "get", "rbacassessmentreports", "-A", required=False
+    )
+    config_audit, config_audit_err = _kubectl_items(
+        "get", "configauditreports", "-A", required=False
     )
 
-    # === 2. Compliance failing checks — the headline table ===
-    fail_rows = []
-    for item in compliance:
-        framework = item["metadata"]["name"]
-        checks = ((item.get("status") or {}).get("summaryReport") or {}).get(
-            "controlCheck", []
+    if compliance_err is not None:
+        sections.append(
+            ("Compliance Summary (CIS / NSA / PSS)", _unavailable(compliance_err))
         )
-        for check in checks:
-            total_fail = check.get("totalFail", 0) or 0
-            if total_fail > 0:
-                fail_rows.append(
-                    [
-                        framework,
-                        check.get("id", ""),
-                        check.get("severity", ""),
-                        total_fail,
-                        check.get("name", ""),
-                    ]
+        sections.append(
+            (
+                "Failing Compliance Checks (Sorted by Count, All Frameworks)",
+                _unavailable(compliance_err),
+            )
+        )
+    else:
+        rows: list[list[object]] = []
+        for item in compliance:
+            summary = (item.get("status") or {}).get("summary")
+            name = item["metadata"]["name"]
+            if summary:
+                rows.append(
+                    [name, summary.get("passCount", "-"), summary.get("failCount", "-")]
                 )
-    fail_rows.sort(key=lambda r: -r[3])
-    sections.append(
-        (
-            "Failing compliance checks (sorted by count, all frameworks)",
-            md_table(["Framework", "Check ID", "Severity", "Fails", "Name"], fail_rows),
-        )
-    )
-
-    # === 3. Config audit — deduped by check ID (actionable namespaces only) ===
-    # Structural namespaces are excluded from workload counts here so the table
-    # reflects genuine remediation targets. A compact structural-only summary
-    # follows for awareness.
-    check_map: dict[str, dict] = {}
-    check_map_structural: dict[str, dict] = {}
-    for report in config_audit:
-        ns = report["metadata"]["namespace"]
-        name = report["metadata"]["name"]
-        workload_ref = f"{ns}/{name}"
-        target = check_map_structural if ns in STRUCTURAL_NAMESPACES else check_map
-        for check in report.get("report", {}).get("checks", []) or []:
-            if check.get("success", True):
-                continue
-            cid = check.get("checkID", "?")
-            entry = target.setdefault(
-                cid,
-                {
-                    "title": check.get("title", ""),
-                    "severity": check.get("severity", ""),
-                    "remediation": check.get("remediation", ""),
-                    "workloads": set(),
-                },
-            )
-            entry["workloads"].add(workload_ref)
-
-    audit_dedup_rows = []
-    for cid, e in check_map.items():
-        wl = sorted(e["workloads"])
-        audit_dedup_rows.append(
-            [
-                cid,
-                e["severity"],
-                len(wl),
-                e["title"],
-                e["remediation"],
-                truncated_image_list(wl),
-            ]
-        )
-    audit_dedup_rows.sort(key=lambda r: -r[2])
-    sections.append(
-        (
-            "Config audit — failing checks (deduped by check ID, actionable workloads only)",
-            md_table(
-                [
-                    "Check ID",
-                    "Severity",
-                    "Affected Workloads",
-                    "Title",
-                    "Remediation",
-                    "Workload examples",
-                ],
-                audit_dedup_rows,
-            ),
-        )
-    )
-
-    # Structural awareness table — check ID + count only, no remediation noise
-    audit_structural_dedup_rows = []
-    for cid, e in check_map_structural.items():
-        audit_structural_dedup_rows.append(
-            [cid, e["severity"], len(e["workloads"]), e["title"]]
-        )
-    audit_structural_dedup_rows.sort(key=lambda r: -r[2])
-    _structural_ns_label = ", ".join(sorted(STRUCTURAL_NAMESPACES))
-    sections.append(
-        (
-            f"Config audit — failing checks in structural namespaces ({_structural_ns_label}) — awareness only",
-            md_table(
-                ["Check ID", "Severity", "Affected Workloads", "Title"],
-                audit_structural_dedup_rows,
-            ),
-        )
-    )
-
-    # === 4 & 5. Config audit — critical/high per workload, split actionable vs structural ===
-    # Structural namespaces (cilium, rook-ceph) require privileged/hostNetwork by design;
-    # their findings are expected and separated to reduce noise in the actionable table.
-    audit_actionable: list[list] = []
-    audit_structural: list[list] = []
-    for report in config_audit:
-        ns = report["metadata"]["namespace"]
-        name = report["metadata"]["name"]
-        for check in report.get("report", {}).get("checks", []) or []:
-            if check.get("success", True):
-                continue
-            sev = (check.get("severity") or "").upper()
-            if sev not in ("CRITICAL", "HIGH"):
-                continue
-            messages = "; ".join(check.get("messages", []) or [])
-            row = [
-                ns,
-                name,
-                sev,
-                check.get("checkID", "?"),
-                check.get("title", ""),
-                check.get("remediation", ""),
-                messages,
-            ]
-            if ns in STRUCTURAL_NAMESPACES:
-                audit_structural.append(row)
             else:
-                audit_actionable.append(row)
-
-    _sev_key = ["CRITICAL", "HIGH"].index
-    audit_actionable.sort(key=lambda r: (r[0], r[1], _sev_key(r[2])))
-    audit_structural.sort(key=lambda r: (r[0], r[1], _sev_key(r[2])))
-
-    _audit_headers = [
-        "Namespace",
-        "Workload",
-        "Severity",
-        "Check ID",
-        "Title",
-        "Remediation",
-        "Details",
-    ]
-    sections.append(
-        (
-            "Config audit — critical/high actionable findings",
-            md_table(_audit_headers, audit_actionable),
+                rows.append([name, "no data yet", "no data yet"])
+        sections.append(
+            (
+                "Compliance Summary (CIS / NSA / PSS)",
+                _md_table(["Framework", "Pass", "Fail"], rows),
+            )
         )
-    )
-    sections.append(
-        (
-            f"Config audit — critical/high structural findings ({_structural_ns_label} — expected by design)",
-            md_table(_audit_headers, audit_structural),
-        )
-    )
 
-    # === 6. Deduped vulnerability findings above threshold ===
-    cve_map: dict[str, dict] = {}
+        fail_rows: list[list[object]] = []
+        for item in compliance:
+            framework = item["metadata"]["name"]
+            checks = ((item.get("status") or {}).get("summaryReport") or {}).get(
+                "controlCheck", []
+            )
+            for check in checks or []:
+                total_fail = check.get("totalFail", 0) or 0
+                if total_fail > 0:
+                    fail_rows.append(
+                        [
+                            framework,
+                            check.get("id", ""),
+                            check.get("severity", ""),
+                            total_fail,
+                            check.get("name", ""),
+                        ]
+                    )
+        fail_rows.sort(key=lambda r: -int(r[3]))
+        sections.append(
+            (
+                "Failing Compliance Checks (Sorted by Count, All Frameworks)",
+                _md_table(
+                    ["Framework", "Check ID", "Severity", "Fails", "Name"], fail_rows
+                ),
+            )
+        )
+
+    structural_ns_label = ", ".join(sorted(STRUCTURAL_NAMESPACES))
+    if config_audit_err is not None:
+        unavail = _unavailable(config_audit_err)
+        sections.append(
+            (
+                "Config Audit: Failing Checks (Deduped by Check ID, Actionable Workloads Only)",
+                unavail,
+            )
+        )
+        sections.append(
+            (
+                f"Config Audit: Failing Checks in Structural Namespaces ({structural_ns_label}, Awareness Only)",
+                unavail,
+            )
+        )
+        sections.append(("Config Audit: Critical/High Actionable Findings", unavail))
+        sections.append(
+            (
+                f"Config Audit: Critical/High Structural Findings ({structural_ns_label}, Expected by Design)",
+                unavail,
+            )
+        )
+    else:
+        # structural namespaces are excluded from actionable counts so the table
+        # reflects genuine remediation targets; a compact structural summary follows
+        check_map: dict[str, dict[str, object]] = {}
+        check_map_structural: dict[str, dict[str, object]] = {}
+        for report in config_audit:
+            ns = report["metadata"]["namespace"]
+            name = report["metadata"]["name"]
+            workload_ref = f"{ns}/{name}"
+            target = check_map_structural if ns in STRUCTURAL_NAMESPACES else check_map
+            for check in (report.get("report") or {}).get("checks") or []:
+                if check.get("success", True):
+                    continue
+                cid = check.get("checkID", "?")
+                entry = target.setdefault(
+                    cid,
+                    {
+                        "title": check.get("title", ""),
+                        "severity": check.get("severity", ""),
+                        "remediation": check.get("remediation", ""),
+                        "workloads": set(),
+                    },
+                )
+                entry["workloads"].add(workload_ref)
+
+        audit_dedup_rows: list[list[object]] = []
+        for cid, e in check_map.items():
+            wl = sorted(e["workloads"])
+            audit_dedup_rows.append(
+                [
+                    cid,
+                    e["severity"],
+                    len(wl),
+                    e["title"],
+                    e["remediation"],
+                    _truncated_list(wl),
+                ]
+            )
+        audit_dedup_rows.sort(key=lambda r: -int(r[2]))
+        sections.append(
+            (
+                "Config Audit: Failing Checks (Deduped by Check ID, Actionable Workloads Only)",
+                _md_table(
+                    [
+                        "Check ID",
+                        "Severity",
+                        "Affected Workloads",
+                        "Title",
+                        "Remediation",
+                        "Workload examples",
+                    ],
+                    audit_dedup_rows,
+                ),
+            )
+        )
+
+        audit_structural_dedup_rows: list[list[object]] = []
+        for cid, e in check_map_structural.items():
+            audit_structural_dedup_rows.append(
+                [cid, e["severity"], len(e["workloads"]), e["title"]]
+            )
+        audit_structural_dedup_rows.sort(key=lambda r: -int(r[2]))
+        sections.append(
+            (
+                f"Config Audit: Failing Checks in Structural Namespaces ({structural_ns_label}, Awareness Only)",
+                _md_table(
+                    ["Check ID", "Severity", "Affected Workloads", "Title"],
+                    audit_structural_dedup_rows,
+                ),
+            )
+        )
+
+        audit_actionable: list[list[object]] = []
+        audit_structural: list[list[object]] = []
+        for report in config_audit:
+            ns = report["metadata"]["namespace"]
+            name = report["metadata"]["name"]
+            for check in (report.get("report") or {}).get("checks") or []:
+                if check.get("success", True):
+                    continue
+                sev = (check.get("severity") or "").upper()
+                if sev not in ("CRITICAL", "HIGH"):
+                    continue
+                messages = "; ".join(check.get("messages") or [])
+                row: list[object] = [
+                    ns,
+                    name,
+                    sev,
+                    check.get("checkID", "?"),
+                    check.get("title", ""),
+                    check.get("remediation", ""),
+                    messages,
+                ]
+                if ns in STRUCTURAL_NAMESPACES:
+                    audit_structural.append(row)
+                else:
+                    audit_actionable.append(row)
+
+        sev_key = ["CRITICAL", "HIGH"].index
+        audit_actionable.sort(key=lambda r: (str(r[0]), str(r[1]), sev_key(str(r[2]))))
+        audit_structural.sort(key=lambda r: (str(r[0]), str(r[1]), sev_key(str(r[2]))))
+
+        audit_headers = [
+            "Namespace",
+            "Workload",
+            "Severity",
+            "Check ID",
+            "Title",
+            "Remediation",
+            "Details",
+        ]
+        sections.append(
+            (
+                "Config Audit: Critical/High Actionable Findings",
+                _md_table(audit_headers, audit_actionable),
+            )
+        )
+        sections.append(
+            (
+                f"Config Audit: Critical/High Structural Findings ({structural_ns_label}, Expected by Design)",
+                _md_table(audit_headers, audit_structural),
+            )
+        )
+
+    cve_map: dict[str, dict[str, object]] = {}
     for report in vuln_reports:
-        artifact = report.get("report", {}).get("artifact", {})
-        image = f"{artifact.get('repository', '?')}:{artifact.get('tag', '?')}"
-        for vuln in report.get("report", {}).get("vulnerabilities", []) or []:
-            if (vuln.get("score") or 0) < args.threshold:
+        rep = report.get("report") or {}
+        artifact = rep.get("artifact") or {}
+        image = _format_image(artifact)
+        for vuln in rep.get("vulnerabilities") or []:
+            score = vuln.get("score") or 0
+            sev = (vuln.get("severity") or "").upper()
+            if score < args.threshold and not (
+                score == 0 and sev in ("CRITICAL", "HIGH")
+            ):
                 continue
             vid = vuln.get("vulnerabilityID", "?")
             entry = cve_map.setdefault(
                 vid,
                 {
                     "title": vuln.get("title", ""),
-                    "severity": vuln.get("severity", ""),
-                    "score": vuln.get("score", 0),
-                    "fixedVersion": vuln.get("fixedVersion", ""),
-                    "resource": vuln.get("resource", ""),
+                    "severity": sev,
+                    "score": score,
+                    "fixed_versions": set(),
+                    "resources": set(),
                     "images": set(),
                 },
             )
+            entry["score"] = max(entry["score"], score)
+            if SEVERITY_RANK.get(sev, 0) > SEVERITY_RANK.get(str(entry["severity"]), 0):
+                entry["severity"] = sev
+            if not entry["title"] and vuln.get("title"):
+                entry["title"] = vuln["title"]
+            if vuln.get("fixedVersion"):
+                entry["fixed_versions"].add(str(vuln["fixedVersion"]))
+            if vuln.get("resource"):
+                entry["resources"].add(str(vuln["resource"]))
             entry["images"].add(image)
 
-    vuln_rows = []
+    vuln_rows: list[list[object]] = []
     for vid, e in cve_map.items():
         images = sorted(e["images"])
+        score_display: object = e["score"] if e["score"] else "-"
         vuln_rows.append(
             [
                 vid,
                 e["title"],
                 e["severity"],
-                e["score"],
-                e["fixedVersion"],
-                e["resource"],
+                score_display,
+                ", ".join(sorted(e["fixed_versions"])),
+                ", ".join(sorted(e["resources"])),
                 len(images),
-                truncated_image_list(images),
+                _truncated_list(images),
             ]
         )
-    vuln_rows.sort(key=lambda r: -(r[3] or 0))
+    vuln_rows.sort(
+        key=lambda r: (
+            -(float(r[3]) if isinstance(r[3], (int, float)) else 0.0),
+            -SEVERITY_RANK.get(str(r[2]), 0),
+        )
+    )
     sections.append(
         (
-            f"Unique vulnerability findings — score >= {args.threshold} (deduped by CVE)",
-            md_table(
+            f"Unique Vulnerability Findings: Score >= {args.threshold} or Unscored Critical/High (Deduped by CVE)",
+            _md_table(
                 [
                     "CVE",
                     "Title",
@@ -353,99 +427,115 @@ def main() -> None:
         )
     )
 
-    # === 7. Exposed secrets (non-zero only) ===
-    secret_rows = []
-    for item in secret_reports:
-        summary = item.get("report", {}).get("summary", {})
-        if summary.get("criticalCount", 0) > 0 or summary.get("highCount", 0) > 0:
-            secret_rows.append(
+    if secret_err is not None:
+        sections.append(
+            ("Exposed Secret Reports (Critical/High Only)", _unavailable(secret_err))
+        )
+    else:
+        secret_rows: list[list[object]] = []
+        for item in secret_reports:
+            summary = (item.get("report") or {}).get("summary") or {}
+            crit = summary.get("criticalCount") or 0
+            high = summary.get("highCount") or 0
+            if crit > 0 or high > 0:
+                secret_rows.append(
+                    [
+                        item["metadata"]["namespace"],
+                        item["metadata"]["name"],
+                        crit,
+                        high,
+                        summary.get("mediumCount") or 0,
+                        summary.get("lowCount") or 0,
+                    ]
+                )
+        secret_rows.sort(key=lambda r: (-int(r[2]), -int(r[3])))
+        sections.append(
+            (
+                "Exposed Secret Reports (Critical/High Only)",
+                _md_table(
+                    ["Namespace", "Name", "Critical", "High", "Medium", "Low"],
+                    secret_rows,
+                ),
+            )
+        )
+
+    if cluster_rbac_err is not None:
+        sections.append(
+            ("RBAC Assessment: Cluster Scoped", _unavailable(cluster_rbac_err))
+        )
+    else:
+        rbac_cluster_rows: list[list[object]] = []
+        for item in cluster_rbac:
+            s = (item.get("report") or {}).get("summary") or {}
+            rbac_cluster_rows.append(
+                [
+                    item["metadata"]["name"],
+                    s.get("criticalCount") or 0,
+                    s.get("highCount") or 0,
+                    s.get("mediumCount") or 0,
+                    s.get("lowCount") or 0,
+                ]
+            )
+        rbac_cluster_rows.sort(key=lambda r: (-int(r[1]), -int(r[2])))
+        sections.append(
+            (
+                "RBAC Assessment: Cluster Scoped",
+                _md_table(
+                    ["Name", "Critical", "High", "Medium", "Low"], rbac_cluster_rows
+                ),
+            )
+        )
+
+    if ns_rbac_err is not None:
+        sections.append(("RBAC Assessment: Namespaced", _unavailable(ns_rbac_err)))
+    else:
+        rbac_ns_rows: list[list[object]] = []
+        for item in ns_rbac:
+            s = (item.get("report") or {}).get("summary") or {}
+            rbac_ns_rows.append(
                 [
                     item["metadata"]["namespace"],
                     item["metadata"]["name"],
-                    summary.get("criticalCount", 0),
-                    summary.get("highCount", 0),
-                    summary.get("mediumCount", 0),
-                    summary.get("lowCount", 0),
+                    s.get("criticalCount") or 0,
+                    s.get("highCount") or 0,
+                    s.get("mediumCount") or 0,
+                    s.get("lowCount") or 0,
                 ]
             )
-    secret_rows.sort(key=lambda r: (-r[2], -r[3]))
-    sections.append(
-        (
-            "Exposed secret reports (critical/high only)",
-            md_table(
-                ["Namespace", "Name", "Critical", "High", "Medium", "Low"], secret_rows
-            ),
+        rbac_ns_rows.sort(key=lambda r: (-int(r[2]), -int(r[3])))
+        sections.append(
+            (
+                "RBAC Assessment: Namespaced",
+                _md_table(
+                    ["Namespace", "Name", "Critical", "High", "Medium", "Low"],
+                    rbac_ns_rows,
+                ),
+            )
         )
-    )
 
-    # === 8. RBAC — cluster scoped ===
-    rbac_cluster_rows = []
-    for item in cluster_rbac:
-        s = item.get("report", {}).get("summary", {})
-        rbac_cluster_rows.append(
-            [
-                item["metadata"]["name"],
-                s.get("criticalCount", 0),
-                s.get("highCount", 0),
-                s.get("mediumCount", 0),
-                s.get("lowCount", 0),
-            ]
-        )
-    rbac_cluster_rows.sort(key=lambda r: (-r[1], -r[2]))
-    sections.append(
-        (
-            "RBAC assessment — cluster scoped",
-            md_table(["Name", "Critical", "High", "Medium", "Low"], rbac_cluster_rows),
-        )
-    )
-
-    # === 9. RBAC — namespaced ===
-    rbac_ns_rows = []
-    for item in ns_rbac:
-        s = item.get("report", {}).get("summary", {})
-        rbac_ns_rows.append(
-            [
-                item["metadata"]["namespace"],
-                item["metadata"]["name"],
-                s.get("criticalCount", 0),
-                s.get("highCount", 0),
-                s.get("mediumCount", 0),
-                s.get("lowCount", 0),
-            ]
-        )
-    rbac_ns_rows.sort(key=lambda r: (-r[2], -r[3]))
-    sections.append(
-        (
-            "RBAC assessment — namespaced",
-            md_table(
-                ["Namespace", "Name", "Critical", "High", "Medium", "Low"], rbac_ns_rows
-            ),
-        )
-    )
-
-    # === 10. Vulnerability reports summary by workload (long tail reference) ===
-    vr_rows = []
+    vr_rows: list[list[object]] = []
     for report in vuln_reports:
-        artifact = report.get("report", {}).get("artifact", {})
-        image = f"{artifact.get('repository', '?')}:{artifact.get('tag', '?')}"
-        s = report.get("report", {}).get("summary", {})
+        rep = report.get("report") or {}
+        artifact = rep.get("artifact") or {}
+        image = _format_image(artifact)
+        s = rep.get("summary") or {}
         vr_rows.append(
             [
                 report["metadata"]["namespace"],
                 report["metadata"]["name"],
                 image,
-                s.get("criticalCount", 0),
-                s.get("highCount", 0),
-                s.get("mediumCount", 0),
-                s.get("lowCount", 0),
-                s.get("unknownCount", 0),
+                s.get("criticalCount") or 0,
+                s.get("highCount") or 0,
+                s.get("mediumCount") or 0,
+                s.get("lowCount") or 0,
+                s.get("unknownCount") or 0,
             ]
         )
-    vr_rows.sort(key=lambda r: (-r[3], -r[4]))
+    vr_rows.sort(key=lambda r: (-int(r[3]), -int(r[4])))
     sections.append(
         (
-            "Vulnerability reports — summary by workload",
-            md_table(
+            "Vulnerability Reports: Summary by Workload",
+            _md_table(
                 [
                     "Namespace",
                     "Workload",
@@ -461,17 +551,16 @@ def main() -> None:
         )
     )
 
-    # --- write file, most important sections first ---
     with out_path.open("w") as f:
         f.write(
-            f"# Trivy report snapshot — {now_utc.strftime('%Y-%m-%dT%H:%M:%SZ')}\n\n"
+            f"# Trivy Report Snapshot ({now_utc.strftime('%Y-%m-%dT%H:%M:%SZ')})\n\n"
         )
-        f.write(f"cluster: {current_context()}\n")
+        f.write(f"cluster: {_current_context()}\n")
         f.write(f"score threshold: {args.threshold}\n")
         for title, body in sections:
             f.write(f"\n## {title}\n\n{body}")
 
-    print(f"Written to {out_path}")
+    print(f"written to: {out_path}")
 
 
 if __name__ == "__main__":
