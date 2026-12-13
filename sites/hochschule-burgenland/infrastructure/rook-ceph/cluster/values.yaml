@@ -84,8 +84,6 @@ cephClusterSpec:
         memory: 2486Mi
       limits:
         memory: 4096Mi
-    # prepareosd: # not set
-    # mgr-sidecar: # not set
     crashcollector:
       requests:
         cpu: 3m
@@ -98,7 +96,6 @@ cephClusterSpec:
         memory: 8Mi
       limits:
         memory: 16Mi
-    # cleanup # not set
     exporter:
       requests:
         cpu: 13m

@@ -53,7 +53,6 @@ data:
 
     message: {}
 
-    # links: [] # Allows for navbar (dark mode, layout, and search) without any links
     links:
       - name: Landing Page
         icon: fas fa-house
@@ -127,7 +126,7 @@ data:
             subtitle: Network-wide ad & tracker blocking
             tag: network
             keywords: dns ad-blocker privacy
-            url: https://adguard.vie.internal.muehlbachler.io
+            url: https://adguard.${LOCAL_INTERNAL_DOMAIN}
             target: _blank
           - name: Omada Controller
             icon: fa-solid fa-wifi

@@ -19,8 +19,8 @@ spec:
         externalTrafficPolicy: Local
     envoyContainer:
       resources:
-        limits:
-          memory: 154Mi
         requests:
           cpu: 14m
+          memory: 154Mi
+        limits:
           memory: 154Mi

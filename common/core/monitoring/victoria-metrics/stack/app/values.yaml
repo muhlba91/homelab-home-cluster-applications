@@ -161,8 +161,6 @@ kubeControllerManager:
       jobLabel: jobLabel
       endpoints:
         - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
-          # bearerTokenSecret:
-          #   key: ""
           port: http-metrics
           scheme: https
           tlsConfig:
@@ -177,7 +175,8 @@ coreDns:
   enabled: true
 
 kubeEtcd:
-  enabled: false # restricted by certificates
+  # restricted by certificates
+  enabled: false
 
 kubeScheduler:
   enabled: true
@@ -197,5 +196,4 @@ kubeScheduler:
             serverName: 127.0.0.1
 
 kubeProxy:
-  # disabled
   enabled: false

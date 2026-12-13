@@ -21,7 +21,9 @@ controllers:
       krr:
         image:
           repository: robustadev/krr
+          pullPolicy: IfNotPresent
           tag: v1.31.3
+
         command:
           - /bin/sh
           - -c
@@ -29,6 +31,7 @@ controllers:
             python krr.py simple --max-workers 3 --width 2048 --cpu-min 3 --mem-min 8
             --logtostderr -f json
             | python3 -c "import json,sys; print(json.dumps(json.load(sys.stdin)))"
+
         resources:
           requests:
             cpu: 50m

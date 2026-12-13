@@ -32,7 +32,7 @@ spec:
     roles:
       - name: litellm
         ensure: present
-        comment: Litellm
+        comment: LiteLLM
         login: true
         superuser: true
         passwordSecret:

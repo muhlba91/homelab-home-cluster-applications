@@ -68,6 +68,7 @@ route:
         backendRefs:
           - identifier: ${APPLICATION}
             port: 8080
+
 rawResources:
   listeners:
     manifest:

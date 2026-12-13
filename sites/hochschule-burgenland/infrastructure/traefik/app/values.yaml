@@ -5,6 +5,7 @@ experimental:
 
 gateway:
   enabled: false
+
 gatewayClass:
   enabled: false
 

@@ -11,7 +11,7 @@ spec:
       labels:
         instance: vie-switch-002
         role: switch
-        site: vie
+        site: "${SITE}"
       path: /snmp
       interval: 5m
       scrapeTimeout: 30s

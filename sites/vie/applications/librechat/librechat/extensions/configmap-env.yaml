@@ -5,52 +5,52 @@ metadata:
   name: librechat-env
 data:
   # https://github.com/danny-avila/LibreChat/blob/main/.env.example
-  # GENERAL APP SETTINGS
+  # general app settings
   DOMAIN_CLIENT: "https://chat.ai.${HOME_DOMAIN}"
   DOMAIN_SERVER: "https://chat.ai.${HOME_DOMAIN}"
   NO_INDEX: "true"
   APP_TITLE: LibreChat
-  # ENDPOINTS
+  # endpoints
   ENDPOINTS: custom,agents
-  # SAFETY SETTINGS
+  # safety settings
   BAN_VIOLATIONS: "false"
-  # TITLING & UI
+  # titling and UI
   TITLE_CONVO: "true"
   HELP_AND_FAQ_URL: "/"
   CUSTOM_FOOTER: ""
-  # SCHEDULES
+  # schedules
   SCHEDULES_SINGLE_PROCESS: "true"
-  # LIMITS
+  # limits
   LIMIT_CONCURRENT_MESSAGES: "true"
   CONCURRENT_MESSAGE_MAX: "15"
   LIMIT_MESSAGE_IP: "false"
-  # INFRASTRUCTURE - RAG
+  # infrastructure - RAG
   RAG_PORT: "8000"
   RAG_API_URL: "http://librechat-rag-api:8000"
-  # INFRASTRUCTURE - MEILISEARCH
+  # infrastructure - Meilisearch
   SEARCH: "true"
   MEILI_NO_ANALYTICS: "true"
   MEILI_HOST: "http://librechat-meilisearch:7700"
-  # INFRASTRUCTURE - FILE STORAGE
+  # infrastructure - file storage
   AWS_ENDPOINT_URL: "https://s3.fr-par.scw.cloud"
   AWS_REGION: fr-par
-  # INFRASTRUCTURE - EMAIL
+  # infrastructure - email
   EMAIL_FROM: "noreply@muehlbachler.io"
-  # AUTH & REGISTRATION - GENERAL
+  # auth and registration - general
   LOGIN_MAX: "10"
   LOGIN_WINDOW: "5"
   ALLOW_EMAIL_LOGIN: "true"
   ALLOW_REGISTRATION: "false"
   ALLOW_SOCIAL_LOGIN: "true"
   ALLOW_SOCIAL_REGISTRATION: "true"
-  # AUTH & REGISTRATION - OPENID
+  # auth and registration - OpenID
   OPENID_SCOPE: openid profile email
   OPENID_CALLBACK_URL: /oauth/openid/callback
   OPENID_BUTTON_LABEL: "Login with SSO"
-  # OPENID_IMAGE_URL: ""
-  # AUTH & REGISTRATION - SESSION SETTINGS
-  SESSION_EXPIRY: "1800000" # 30 min
+  # auth and registration - session settings
+  # 30 minutes
+  SESSION_EXPIRY: "1800000"
   REFRESH_TOKEN_EXPIRY: "604800000"
-  # LOGGING
+  # logging
   DEBUG_LOGGING: "false"
   DEBUG_CONSOLE: "false"

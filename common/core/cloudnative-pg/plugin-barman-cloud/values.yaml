@@ -1,6 +1,7 @@
 ---
 service:
   ipFamilyPolicy: PreferDualStack
+
 resources:
   requests:
     cpu: 3m

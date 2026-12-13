@@ -1,40 +1,42 @@
 ---
 driver:
   enabled: false
+
 toolkit:
   enabled: false
+
 hostPaths:
   driverInstallDir: /usr/local
 
 operator:
   resources:
-    limits:
-      memory: 195Mi
     requests:
       cpu: 3m
+      memory: 195Mi
+    limits:
       memory: 195Mi
 
 node-feature-discovery:
   gc:
     resources:
-      limits:
-        memory: 41Mi
       requests:
         cpu: 3m
+        memory: 41Mi
+      limits:
         memory: 41Mi
   master:
     resources:
-      limits:
-        memory: 63Mi
       requests:
         cpu: 3m
+        memory: 63Mi
+      limits:
         memory: 63Mi
   worker:
     resources:
-      limits:
-        memory: 60Mi
       requests:
         cpu: 3m
+        memory: 60Mi
+      limits:
         memory: 60Mi
 
 gfd:
@@ -92,7 +94,3 @@ devicePlugin:
             resources:
               - name: nvidia.com/gpu
                 replicas: 10
-          # mps:
-          #   resources:
-          #     - name: nvidia.com/gpu
-          #       replicas: 10

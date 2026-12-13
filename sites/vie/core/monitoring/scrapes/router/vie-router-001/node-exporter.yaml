@@ -7,11 +7,11 @@ spec:
   jobName: router-node-exporter
   targetEndpoints:
     - targets:
-        - 10.0.0.1:9100
+        - ${ROUTER_IP}:9100
       path: /metrics
       interval: 2m
       scrapeTimeout: 30s
       labels:
         instance: vie-router-001
         role: router
-        site: vie
+        site: "${SITE}"

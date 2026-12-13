@@ -126,6 +126,7 @@ persistence:
     storageClass: ${DEFAULT_STORAGE_CLASS}
     accessMode: ReadWriteOnce
     size: 32Mi
+    # keep Rethink appliance state across Helm uninstalls
     retain: true
     advancedMounts:
       main:

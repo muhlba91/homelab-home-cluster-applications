@@ -7,11 +7,11 @@ spec:
   jobName: router-crowdsec
   targetEndpoints:
     - targets:
-        - 10.0.0.1:6060
+        - ${ROUTER_IP}:6060
       path: /metrics
       interval: 5m
       scrapeTimeout: 30s
       labels:
         instance: vie-router-001
         role: router
-        site: vie
+        site: "${SITE}"

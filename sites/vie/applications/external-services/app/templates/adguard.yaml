@@ -27,7 +27,7 @@ ports:
     protocol: TCP
 endpoints:
   - addresses:
-      - 10.0.0.1
+      - "${ROUTER_IP}"
     conditions:
       ready: true
 
