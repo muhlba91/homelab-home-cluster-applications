@@ -13,11 +13,12 @@ spec:
   crVersion: "1.23.1"
 
   # renovate: datasource=docker packageName=percona/percona-server-mongodb versioning=regex:^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-(?<build>\d+)$
-  image: percona/percona-server-mongodb:8.0.26-11
+  image: percona/percona-server-mongodb:8.3.17-5
 
   updateStrategy: SmartUpdate
   upgradeOptions:
     apply: disabled
+    setFCV: true
 
   unsafeFlags:
     replsetSize: true
