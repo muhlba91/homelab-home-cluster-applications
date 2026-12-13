@@ -16,8 +16,8 @@ controllers:
       init-gatus-sidecar:
         image:
           repository: alpine
-          tag: 3.25
           pullPolicy: IfNotPresent
+          tag: 3.25.0
         command:
           - touch
           - /config/gatus-sidecar.yaml
@@ -113,6 +113,7 @@ route:
         backendRefs:
           - identifier: gatus
             port: 8080
+
 rawResources:
   listeners:
     manifest:

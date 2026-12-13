@@ -7,7 +7,8 @@ spec:
   ociArtifact:
     image:
       repository: falcosecurity/rules/falco-rules
-      tag: latest
+      # renovate: datasource=docker packageName=ghcr.io/falcosecurity/rules/falco-rules
+      tag: 5.2.0
     registry:
       name: ghcr.io
   priority: 50

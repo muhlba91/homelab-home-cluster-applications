@@ -231,7 +231,8 @@ data:
         - name: GLM
           apiKey: user_provided
           baseURL: http://litellm.litellm:4000/v1
-          iconURL: https://unpkg.com/@lobehub/icons-static-svg@latest/icons/zhipu-color.svg
+          # renovate: datasource=npm packageName=@lobehub/icons-static-svg
+          iconURL: https://unpkg.com/@lobehub/icons-static-svg@1.107.0/icons/zhipu-color.svg
           titleConvo: true
           titleEndpoint: OpenAI GPT
           titleModel: gpt-luna-latest
@@ -245,7 +246,8 @@ data:
         - name: Kimi
           apiKey: user_provided
           baseURL: http://litellm.litellm:4000/v1
-          iconURL: https://unpkg.com/@lobehub/icons-static-svg@latest/icons/kimi-color.svg
+          # renovate: datasource=npm packageName=@lobehub/icons-static-svg
+          iconURL: https://unpkg.com/@lobehub/icons-static-svg@1.107.0/icons/kimi-color.svg
           titleConvo: true
           titleEndpoint: OpenAI GPT
           titleModel: gpt-luna-latest

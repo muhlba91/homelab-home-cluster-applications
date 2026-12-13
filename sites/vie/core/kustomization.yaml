@@ -1,4 +1,5 @@
 ---
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
@@ -8,7 +9,7 @@ resources:
   - ./monitoring/
   - ../../../common/core/kyverno/
   - ../../../common/core/trivy/
-  - ./falco/
+  - ../../../common/core/falco/
   - ../../../common/core/krr/
   - ./gatus/
   - ./velero/
