@@ -3,9 +3,14 @@ apiVersion: artifact.falcosecurity.dev/v1alpha1
 kind: Rulesfile
 metadata:
   name: falco-rules-exceptions
-  namespace: falco
 spec:
   inlineRules:
+    - required_engine_version: "0.57.0"
+    - required_plugin_versions:
+        - name: container
+          version: "0.4.0"
+        - name: k8smeta
+          version: "0.4.0"
     - rule: Drop and execute new binary in container
       exceptions:
         - name: cilium_cni_binary_install
