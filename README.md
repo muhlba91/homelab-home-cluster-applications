@@ -8,13 +8,15 @@ This repository contains applications deployed on the `home-cluster` via [Flux](
 
 ---
 
+## Requirements
+
+- [mise](https://mise.jdx.dev)
+
 ## Bootstrapping
 
-A Kubernetes cluster needs to be bootstrapped with the [Cilium CNI](https://cilium.io) and Flux pointing to this repository.
+A Kubernetes cluster needs to be bootstrapped with the [Cilium](https://cilium.io) CNI and Flux pointing to this repository.
 
-For [ksops](https://github.com/viaduct-ai/kustomize-sops) and Flux to decrypt the initial secrets for configuring the [External Secrets
-Operator](http://external-secrets.io) using [HashiCorp Vault](https://developer.hashicorp.com/vault), a [Google Cloud Service
-Account](https://cloud.google.com/docs/authentication#service-accounts) with access to the correct KMS key needs to be set in the `flux` namespace.
+For Flux to decrypt the initial bootstrap secrets with [SOPS](https://getsops.io) for configuring the [External Secrets Operator](https://external-secrets.io) with [HashiCorp Vault](https://developer.hashicorp.com/vault), a [Google Cloud Service Account](https://cloud.google.com/docs/authentication#service-accounts) with access to the KMS key needs to be set in the `flux-system` namespace.
 
 ---
 
@@ -22,8 +24,8 @@ Account](https://cloud.google.com/docs/authentication#service-accounts) with acc
 
 The repository is structured in:
 
-- a [common](common/) directory containing common applications applied to all clusters
-- a [sites](sites/) directory containing cluster specific applications
+- a [`common/`](common/) directory containing shared applications applied across clusters
+- a [`sites/`](sites/) directory containing cluster-specific applications
 
 ---
 
@@ -31,34 +33,33 @@ The repository is structured in:
 
 The repository follows the app-of-apps pattern for each site.
 
-The first Flux `Kustomization` being defined needs to reference the `app-of-apps` directory in the respective site directory.
+The first Flux `Kustomization` references the `app-of-apps` directory in the respective site directory.
 
-These are bootstrapping the main Flux applications, referring to the respective `<PROJECT>/applications/` kustomizations:
+These bootstrap the main Flux layers under `sites/<site>/<layer>/`:
 
 - `infrastructure`: core cluster infrastructure
 - `core`: core applications
-- `applications`: (user) applications running on the cluster/network
-- `home-assistant`: [Home Assistant](http://home-assistant.io) related applications
+- `applications`: user applications running on the cluster or network
+- `home-assistant`: [Home Assistant](https://home-assistant.io) related applications
 
-Each of these applications follows the app-of-apps pattern again using sub-kustomizations defined in the respective application directories.
+Each layer follows the app-of-apps pattern again using sub-kustomizations defined in the respective application directories.
 
 ---
 
 ## Common Hosted Services
 
-The [common](common/) directory contains applications and templates that can be applied to all clusters.
+The `common/` directory contains applications and templates shared across clusters.
 
 ### Infrastructure
 
 The following applications are defined in [`common/infrastructure/`](common/infrastructure/).
 
 - [x] [Cert Manager](https://cert-manager.io) - Certificate management using ACME Let's Encrypt.
-- [x] [Cilium](https://cilium.io) - Provides the cluster CNI and load balancing.
+- [x] Cilium - Provides the cluster CNI and load balancing.
 - [x] [External DNS](https://github.com/kubernetes-sigs/external-dns) - Creates DNS records in Google Cloud DNS domains for publicly reachable services.
-- [x] [External Secrets Operator](http://external-secrets.io) - Synchronizes secrets from external stores to Kubernetes `Secret` objects.
-- [x] [Gateway API](https://gateway-api.sigs.k8s.io) - Exposes Kubernetes `Gateway API` resources to the "outside world".
-- [ ] [Generic Device Plugin](https://github.com/squat/generic-device-plugin) - Makes custom hardware devices accessible in the cluster.
-- [x] [kgateway](https://kgateway.dev) - Exposes Kubernetes `Gateway API` resources to the "outside world".
+- [x] External Secrets Operator - Synchronizes secrets from external stores to Kubernetes `Secret` objects.
+- [x] [Gateway API](https://gateway-api.sigs.k8s.io) - Installs the Kubernetes Gateway API CRDs.
+- [x] [kgateway](https://kgateway.dev) - Exposes Kubernetes Gateway API resources to external and internal clients.
 - [x] [Kubelet Serving Cert Approver](https://github.com/alex1989hu/kubelet-serving-cert-approver) - Enables automatic certificate approval by the kubelet.
 - [x] [Metrics Server](https://github.com/kubernetes-sigs/metrics-server) - Collects container resource metrics.
 - [x] [NVIDIA GPU Operator](https://github.com/NVIDIA/gpu-operator) - Makes the NVIDIA GPU accessible in the cluster.
@@ -70,7 +71,7 @@ The following applications are defined in [`common/infrastructure/`](common/infr
 
 The following applications are defined in [`common/core/`](common/core/).
 
-- [x] [Adguard External DNS](common/core/adguard-external-dns/) - Adguard DNS integration for External DNS.
+- [x] AdGuard External DNS ([`common/core/adguard-external-dns/`](common/core/adguard-external-dns/)) - AdGuard DNS integration for External DNS.
 - [x] [CloudNativePG](https://cloudnative-pg.io/documentation/current/) - PostgreSQL database operator.
 - [x] [Falco](https://falco.org) - Runtime security monitoring for Kubernetes.
 - [x] [Gatus](https://gatus.io) - Service status page.
@@ -80,10 +81,10 @@ The following applications are defined in [`common/core/`](common/core/).
 - [x] [Trivy Operator](https://aquasecurity.github.io/trivy-operator) - Kubernetes-native security toolkit for continuous vulnerability scanning.
 - [x] Monitoring
   - [x] [Victoria Metrics Operator](https://victoriametrics.com) - Victoria Metrics operator for Kubernetes.
-  - [x] [Victoria Metrics](https://victoriametrics.com) - Victoria Metrics time-series database.
+  - [x] Victoria Metrics - Victoria Metrics time-series database.
   - [x] [Victoria Logs](https://victoriametrics.com/logs/) - Victoria Metrics log collection and processing.
   - [x] [Vector](https://vector.dev) - Log collection and processing.
-  - [x] [Grafana](http://grafana.com) - Visualization of monitoring data.
+  - [x] [Grafana](https://grafana.com) - Visualization of monitoring data.
   - [x] [Prometheus SNMP Exporter](https://github.com/prometheus/snmp_exporter) - Exposes SNMP metrics of network devices.
 - [x] [Velero](https://velero.io) - Performs cluster backups.
 
@@ -99,21 +100,21 @@ The following applications are defined in [`common/applications/`](common/applic
 
 The following applications are defined in [`common/home-assistant/`](common/home-assistant/).
 
-- [x] [Home Assistant](https://home-assistant.io) - The Home Assistant instance.
-  - [x] PostgreSQL instance as the Home Assistant recorder target and configured via the CloudNativePG operator.
+- [x] Home Assistant - The Home Assistant instance.
+  - [x] PostgreSQL instance as the Home Assistant recorder target, configured via the CloudNativePG operator.
 - [x] [EMQX](https://www.emqx.io) - A MQTT broker.
-- [x] [Telegraf](https://www.influxdata.com/time-series-platform/telegraf/) - Forwards Home Assistant state changes to a local [InfluxDB](https://www.influxdata.com) instance.
+- [x] [Telegraf](https://www.influxdata.com/time-series-platform/telegraf/) - Forwards Home Assistant state changes to a local InfluxDB instance.
 - [x] [Z-Wave JS](https://github.com/zwave-js/zwave-js-ui) - Full featured Z-Wave Control Panel and MQTT Gateway.
 
 ---
 
 ## Sites
 
-The [sites](sites/) directory contains cluster specific applications.
+The `sites/` directory contains cluster-specific applications.
 
 ### Vienna (VIE)
 
-The [VIE](sites/vie/) site contains the following applications:
+The [`sites/vie/`](sites/vie/) site contains the following applications:
 
 #### Infrastructure (VIE)
 
@@ -130,17 +131,17 @@ The following applications are defined in [`sites/vie/infrastructure/`](sites/vi
 - [x] gateway-api
 - [x] kgateway
 - [x] Rook Ceph
-- [x] [Flux Extensions](sites/vie/infrastructure/flux-extensions/) - Provides GitHub alerts and external secrets for Flux.
+- [x] Flux Extensions ([`sites/vie/infrastructure/flux-extensions/`](sites/vie/infrastructure/flux-extensions/)) - Provides GitHub alerts and external secrets for Flux.
 
 #### Core Applications (VIE)
 
 The following applications are defined in [`sites/vie/core/`](sites/vie/core/).
 
-- [x] Adguard External DNS
+- [x] AdGuard External DNS
 - [x] CloudNativePG
 - [x] KRR
 - [x] Monitoring (full stack, see above)
-  - [x] [Static scrapes](sites/vie/core/monitoring/scrapes/) - Victoria Metrics static scrapes of devices outside the cluster.
+  - [x] Static scrapes ([`sites/vie/core/monitoring/scrapes/`](sites/vie/core/monitoring/scrapes/)) - Victoria Metrics static scrapes of devices outside the cluster.
     - [x] Router (`vie-router-001`)
       - [x] [Node Exporter](https://github.com/prometheus/node_exporter) - System metrics.
       - [x] [Kea Exporter](https://github.com/mweinelt/kea-exporter) - DHCP leases and pools.
@@ -162,21 +163,21 @@ The following applications are defined in [`sites/vie/applications/`](sites/vie/
 
 - [x] Omada Controller
 - [x] InfluxDB
-- [x] External Services
+- [x] External Services ([`sites/vie/applications/external-services/`](sites/vie/applications/external-services/)) - Gateway API routes and EndpointSlices for external services on the network.
 - [x] [LiteLLM](https://github.com/BerriAI/litellm) - Proxy Server to call 100+ LLM APIs using OpenAI format.
-- [x] Ollama
+- [x] [Ollama](https://ollama.com) - Local LLM inference server.
 - [x] [Immich](https://immich.app) - Photo management solution.
 - [x] [LibreChat](https://librechat.ai) - Open-source chat application for AI conversations.
 - [x] [Mealie](https://mealie.io) - Recipe management application.
 - [x] [Qdrant](https://qdrant.tech) - Vector database, used by zoocode for codebase indexing.
-- [x] Homer (internal and external)
+- [x] Homer (internal and external under [`sites/vie/applications/landing-page/`](sites/vie/applications/landing-page/))
 - [x] Personal Agents and Assistants
   - [x] MCP Servers
     - [x] [Kubernetes MCP Server](https://github.com/containers/kubernetes-mcp-server) - MCP server to allow personal agents to interact with Kubernetes data.
     - [x] [Victoria Metrics MCP Server](https://github.com/VictoriaMetrics/mcp-victoriametrics) - MCP server to allow personal agents to interact with Victoria Metrics data.
     - [x] [Victoria Logs MCP Server](https://github.com/VictoriaMetrics/mcp-victorialogs) - MCP server to allow personal agents to interact with Victoria Logs data.
   - [x] Bots
-    - [x] [OpsBot](sites/vie/applications/agents/bot/opsbot/) - Personal assistant bot for operations (metrics, logs, kubernetes, git analysis).
+    - [x] OpsBot ([`sites/vie/applications/agents/bot/opsbot/`](sites/vie/applications/agents/bot/opsbot/)) - Personal assistant bot for operations (metrics, logs, kubernetes, git analysis).
 
 #### Home Assistant (VIE)
 
@@ -195,7 +196,7 @@ The following applications are defined in [`sites/vie/home-assistant/`](sites/vi
 
 ### Hochschule Burgenland (hochschule-burgenland)
 
-The [Hochschule Burgenland](sites/hochschule-burgenland/) site contains the applications used in the Hochschule Burgenland lectures.
+The [`sites/hochschule-burgenland/`](sites/hochschule-burgenland/) site contains the applications used in the Hochschule Burgenland lectures.
 
 #### Infrastructure (hochschule-burgenland)
 
@@ -211,7 +212,7 @@ The following applications are defined in [`sites/hochschule-burgenland/infrastr
 - [x] Reflector
 - [x] gateway-api
 - [x] kgateway
-- [x] [Traefik](https://traefik.io) - Exposes Kubernetes `Ingress` resources to the "outside world".
+- [x] [Traefik](https://traefik.io) - Exposes Kubernetes `Ingress` resources to external clients.
 - [x] Rook Ceph
 
 #### Core Applications (hochschule-burgenland)
@@ -240,15 +241,9 @@ The following applications are defined in [`sites/hochschule-burgenland/applicat
 
 ### Reconcile Ordering
 
-The `infrastructure` → `core` → `applications` / `home-assistant` layering
-(`dependsOn` + `wait: true` on the layer Kustomizations) exists so that, on a
-**new cluster**, storage, networking and base CRDs are available before later
-layers use them. Within a layer everything reconciles in parallel.
+The `infrastructure`, `core` and `applications` / `home-assistant` layering (`dependsOn` + `wait: true` on the layer Kustomizations) ensures that, on a **new cluster**, storage, networking and base CRDs are available before later layers use them. Within a layer everything reconciles in parallel.
 
-Only add `dependsOn` or `wait: true` where it is strictly required (e.g.
-`rook-ceph` → `rook-ceph-cluster`). Applications must tolerate a database that
-comes up later (restart or wait). A failed first bootstrap is fixed by
-restarting the rollout.
+Only add `dependsOn` or `wait: true` where it is strictly required (e.g. `rook-ceph` before `rook-ceph-cluster`, or a CRD-installing operator before its CR extensions). Applications must tolerate a database that comes up later (restart or wait). A failed first bootstrap is fixed by restarting the rollout.
 
 ### Application Layout
 
@@ -284,7 +279,7 @@ The current backup and restore strategy consists of:
 - Home Assistant: see next section
 - Velero as a second layer disaster recovery for critical workloads
 
-See [docs/restore.md](docs/restore.md) for how to restore each of them.
+See [`docs/restore.md`](docs/restore.md) for how to restore each of them.
 
 ### Home Assistant Backup
 
@@ -302,7 +297,7 @@ The following services use API calls to determine whether a backup or restore is
 The following services also have Git repositories to store their configuration which gets pulled in upon start.
 
 - [Home Assistant](https://github.com/muhlba91/homelab-home-assistant-configuration)
-  - Home Assistant also defines its own backup method via a `trigger` and a `shell_command`, and doesn't rely on a `CronJob`.
+  - Home Assistant also defines its own backup method via a `trigger` and a `shell_command`, and does not rely on a `CronJob`.
 - [Ring MQTT](https://github.com/muhlba91/homelab-ring-mqtt-configuration)
 
 ---
@@ -313,12 +308,12 @@ The following services also have Git repositories to store their configuration w
 
 [`scripts/validate-manifests.sh`](scripts/validate-manifests.sh) validates what each site deploys with [flux-schema](https://github.com/fluxcd/flux-schema).
 
-- **Discovery:** starting at `sites/<site>/app-of-apps`, every Flux Kustomization sourced from this repository (`sourceRef.name: cluster-applications`) is followed (`spec.path`) and its path is built and validated, so only deployed paths are checked.
-- **Variables:** `cluster-configuration.yaml` and `postBuild.substitute` of each Flux Kustomization are applied; an undefined variable fails.
-- **Schemas:** [`scripts/flux-schema.yaml`](scripts/flux-schema.yaml) lists the catalogs (built-in, [ecosystem](https://github.com/controlplaneio-fluxcd/schema-catalog), datree as fallback) and the exceptions. A resource without a schema fails; a new resource needs no change when a catalog has its CRD.
-- **Rules:** unknown fields, types and CEL rules (`x-kubernetes-validations`) are checked.
+- **Discovery**: starting at `sites/<site>/app-of-apps`, every Flux Kustomization sourced from this repository (`sourceRef.name: cluster-applications`) is followed (`spec.path`) and its path is built and validated, so only deployed paths are checked.
+- **Variables**: `cluster-configuration.yaml` and `postBuild.substitute` of each Flux Kustomization are applied, and an undefined variable fails. Kustomizations labeled `substitution.flux.home.arpa/disabled: "true"` skip `cluster-configuration.yaml`.
+- **Schemas**: [`scripts/flux-schema.yaml`](scripts/flux-schema.yaml) lists the catalogs (built-in, [ecosystem](https://github.com/controlplaneio-fluxcd/schema-catalog), datree as fallback) and the exceptions. A resource without a schema fails; a new resource needs no change when a catalog has its CRD.
+- **Rules**: unknown fields, types and CEL rules (`x-kubernetes-validations`) are checked.
 
-**Prerequisites:** `flux-schema`, `yq` (versions from mise, see [Development](#development))
+**Prerequisites**: `flux-schema`, `yq` (versions from mise, see [Development](#development))
 
 ```bash
 ./scripts/validate-manifests.sh
@@ -328,59 +323,59 @@ Exit code is non-zero when any path fails validation.
 
 ### Trivy Reports
 
-[`scripts/trivy-reports.py`](scripts/trivy-reports.py) generates a Markdown snapshot of all [Trivy Operator](https://aquasecurity.github.io/trivy-operator) reports from the currently active Kubernetes context and writes it to `trivy-reports/trivy-reports-<timestamp>.md`.
+[`scripts/trivy-reports.py`](scripts/trivy-reports.py) generates a Markdown snapshot of all Trivy Operator reports from the currently active Kubernetes context and writes it to `trivy-reports/trivy-reports-<timestamp>.md`.
 
 The report includes the following sections:
 
 | # | Section | Source CRD |
 | --- | --- | --- |
-| 1 | **Compliance summary** — pass/fail totals per framework (CIS / NSA / PSS) | `ClusterComplianceReport` |
-| 2 | **Failing compliance checks** — every failing control across all frameworks, sorted by failure count | `ClusterComplianceReport` |
-| 3 | **Config audit — deduped by check (actionable)** — failing checks aggregated by check ID for non-structural namespaces only, sorted by affected-workload count; includes title and remediation hint | `ConfigAuditReport` |
-| 3b | **Config audit — deduped by check (structural)** — same aggregation for `cilium` / `rook-ceph`; compact awareness table (check ID, severity, count, title — no remediation) | `ConfigAuditReport` |
-| 4 | **Config audit — critical/high actionable findings** — one row per critical or high finding for non-structural namespaces; includes remediation text and the Trivy detail message | `ConfigAuditReport` |
-| 5 | **Config audit — critical/high structural findings** — same detail view for `cilium` and `rook-ceph`, separated because privileged/hostNetwork access is required by design for a CNI and storage operator | `ConfigAuditReport` |
-| 6 | **Unique vulnerability findings** — CVEs deduped across all workloads whose CVSS score meets or exceeds the configured threshold, with affected-image count and examples | `VulnerabilityReport` |
-| 7 | **Exposed secret reports** — workloads with at least one critical or high exposed-secret finding | `ExposedSecretReport` |
-| 8 | **RBAC assessment — cluster scoped** — `ClusterRbacAssessmentReport` summaries sorted by severity | `ClusterRbacAssessmentReport` |
-| 9 | **RBAC assessment — namespaced** — per-namespace RBAC summaries sorted by severity | `RbacAssessmentReport` |
-| 10 | **Vulnerability reports by workload** — per-workload/image vulnerability counts (critical → unknown), useful as a long-tail reference | `VulnerabilityReport` |
+| 1 | **Compliance summary**: pass/fail totals per framework (CIS / NSA / PSS) | `ClusterComplianceReport` |
+| 2 | **Failing compliance checks**: every failing control across all frameworks, sorted by failure count | `ClusterComplianceReport` |
+| 3 | **Config audit (deduped by check, actionable)**: failing checks aggregated by check ID for non-structural namespaces only, sorted by affected-workload count; includes title and remediation hint | `ConfigAuditReport` |
+| 3b | **Config audit (deduped by check, structural)**: same aggregation for `cilium` / `rook-ceph`; compact awareness table with check ID, severity, count and title; no remediation | `ConfigAuditReport` |
+| 4 | **Config audit (critical/high actionable findings)**: one row per critical or high finding for non-structural namespaces; includes remediation text and the Trivy detail message | `ConfigAuditReport` |
+| 5 | **Config audit (critical/high structural findings)**: same detail view for `cilium` and `rook-ceph`, separated because privileged/hostNetwork access is required by design for a CNI and storage operator | `ConfigAuditReport` |
+| 6 | **Unique vulnerability findings**: CVEs deduped across all workloads whose CVSS score meets or exceeds the configured threshold (plus unscored critical/high advisories), with affected-image count and examples | `VulnerabilityReport` |
+| 7 | **Exposed secret reports**: workloads with at least one critical or high exposed-secret finding | `ExposedSecretReport` |
+| 8 | **RBAC assessment (cluster scoped)**: `ClusterRbacAssessmentReport` summaries sorted by severity | `ClusterRbacAssessmentReport` |
+| 9 | **RBAC assessment (namespaced)**: per-namespace RBAC summaries sorted by severity | `RbacAssessmentReport` |
+| 10 | **Vulnerability reports by workload**: per-workload/image vulnerability counts (critical through unknown), useful as a long-tail reference | `VulnerabilityReport` |
 
-**Prerequisites:** Python 3, `kubectl` (with a valid context pointing at a cluster running the Trivy Operator)
+**Prerequisites**: Python 3, `kubectl` (with a valid context pointing at a cluster running the Trivy Operator)
 
 ```bash
-# Default score threshold (7.0)
+# default score threshold (7.0)
 ./scripts/trivy-reports.py
 
-# Custom score threshold
+# custom score threshold
 ./scripts/trivy-reports.py 8.5
 ```
 
 ### KRR Reports
 
-[`scripts/krr-reports.py`](scripts/krr-reports.py) fetches logs from the last N [KRR](https://github.com/robusta-dev/krr) CronJob pods, merges their results by taking the maximum observed value for each container, and generates a Markdown report written to `resource-reports/krr-report-<timestamp>.md`.
+[`scripts/krr-reports.py`](scripts/krr-reports.py) fetches logs from the last N succeeded KRR CronJob pods, merges their results using the latest current allocations and the maximum recommended values for each container, and generates a Markdown report written to `resource-reports/krr-report-<timestamp>.md`.
 
 For each run, individual pod snapshots are saved as `resource-reports/krr-<timestamp>-pod-N.json` and the merged result as `resource-reports/krr-<timestamp>.json`.
 
-- **⚠️ Out of range** — containers whose current CPU or memory requests deviate from the KRR recommendation by more than the configured threshold (default: 10 %).
-- **✅ Within range** — containers that are already well-tuned.
+- **Out of range**: containers whose current CPU or memory requests deviate from the KRR recommendation by more than the configured threshold (default: 10 %) or are unset
+- **Within range**: containers that are already well-tuned
 
-**Prerequisites:** Python 3, `kubectl` (with a valid context)
+**Prerequisites**: Python 3, `kubectl` (with a valid context)
 
 ```bash
-# Fetch all available KRR pods and generate report (10 % threshold)
+# fetch all available KRR pods and generate report (10 % threshold)
 ./scripts/krr-reports.py
 
-# Use only the last 3 pods
+# use only the last 3 pods
 ./scripts/krr-reports.py --pods=3
 
-# Use a stricter 5 % threshold
+# use a stricter 5 % threshold
 ./scripts/krr-reports.py --threshold=5
 
-# Analyse existing krr-<timestamp>-pod-*.json files without hitting the cluster
+# analyze existing krr-<timestamp>-pod-*.json files without hitting the cluster
 ./scripts/krr-reports.py --skip-fetch
 
-# Combine flags
+# combine flags
 ./scripts/krr-reports.py --pods=5 --threshold=5
 ```
 
@@ -388,12 +383,26 @@ For each run, individual pod snapshots are saved as `resource-reports/krr-<times
 
 ## Continuous Integration and Automations
 
-- [GitHub Actions](https://docs.github.com/en/actions) lint all YAML files (yamllint), shell scripts (ShellCheck) and Python scripts (ruff), and validate all manifests with [`scripts/validate-manifests.sh`](#validate-manifests).
+- [GitHub Actions](https://docs.github.com/en/actions) lint YAML, shell scripts, Python scripts, Markdown, workflows and commits using `yamllint`, `shellcheck`, `ruff`, `rumdl`, `actionlint` and `conform`.
+- Security and manifest gates scan secrets (`gitleaks`), review dependencies (`dependency-review`), run OpenSSF Scorecard, and validate manifests with [`scripts/validate-manifests.sh`](#validate-manifests).
 - [flate](https://github.com/home-operations/flate) renders each site like Flux would on every pull request and posts the rendered changes against the base branch as a PR comment; the check fails if anything the PR touches does not render.
 - [Renovate Bot](https://github.com/renovatebot/renovate) updates Helm charts (`HelmRepository`/`OCIRepository`), container images in `values.yaml` files and Kubernetes manifests, and GitHub Actions.
 
----
-
 ## Development
 
-Tool versions are managed with [mise](https://mise.jdx.dev): run `mise trust` and `mise install` once, then use the commands the workflows run, e.g. `./scripts/validate-manifests.sh` (which calls `flux-schema`).
+Tool versions (`flux-schema`, `yq`, `shellcheck`, `actionlint`, `ruff`, `rumdl`) are managed with mise: run `mise trust` and `mise install` once, then use the validation and lint commands below. `yamllint` and `pre-commit` come from local installs.
+
+```bash
+# validate all deployed site manifests
+./scripts/validate-manifests.sh
+
+# run repository linters
+yamllint .
+git ls-files '*.sh' | xargs -r shellcheck
+ruff check scripts/
+ruff format --check scripts/
+rumdl check
+actionlint
+```
+
+Commits follow Conventional Commits as checked by [`.conform.yaml`](.conform.yaml) and [`.pre-commit-config.yaml`](.pre-commit-config.yaml).
