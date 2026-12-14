@@ -6,7 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "${SCRIPT_DIR}"
 
 # renovate: datasource=github-releases packageName=librenms/librenms
-LIBRENMS_VERSION="26.11.0"
+LIBRENMS_VERSION="26.12.0"
 # updated manually (no upstream Renovate datasource for MikroTik MIB URLs)
 MIKROTIK_VERSION="7.22.1"
 # renovate: datasource=docker packageName=prom/snmp-generator
