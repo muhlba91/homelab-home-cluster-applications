@@ -107,12 +107,6 @@ service:
       discovery:
         port: 29810
         protocol: UDP
-      manager-v1:
-        port: 29811
-      adopt-v1:
-        port: 29812
-      upgrade-v1:
-        port: 29813
       manager-v2:
         port: 29814
       transfer-v2:
