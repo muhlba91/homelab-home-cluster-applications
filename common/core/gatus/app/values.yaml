@@ -17,7 +17,7 @@ controllers:
         image:
           repository: alpine
           pullPolicy: IfNotPresent
-          tag: 3.25.0
+          tag: 3.25.1
         command:
           - touch
           - /config/gatus-sidecar.yaml
