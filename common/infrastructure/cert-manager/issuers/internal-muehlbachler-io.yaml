@@ -16,7 +16,7 @@ spec:
         dns01:
           cloudDNS:
             project: muehlbachler-dns
-            hostedZoneName: muehlbachler-io
+            hostedZoneName: internal-muehlbachler-io
             serviceAccountSecretRef:
               key: credentials.json
               name: cert-manager-google
