@@ -13,7 +13,7 @@ data:
     URL="http://home-assistant-zwave-zwave-js:8091/api"
     S3_ASSETS_BUCKET_BACKUP_PATH="$${S3_ASSETS_BUCKET}/$${S3_ASSETS_BUCKET_PATH}/zwave"
     # renovate: datasource=github-releases packageName=kubernetes/kubernetes
-    KUBECTL_VERSION="v1.37.4"
+    KUBECTL_VERSION="v1.38.0"
 
     S3CFG=$(mktemp)
     trap 'rm -f "$${S3CFG}" backup.zip kubectl' EXIT
