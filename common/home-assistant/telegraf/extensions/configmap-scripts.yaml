@@ -30,7 +30,7 @@ data:
     set -euo pipefail
 
     # renovate: datasource=github-releases packageName=kubernetes/kubernetes
-    KUBECTL_VERSION="v1.37.4"
+    KUBECTL_VERSION="v1.38.0"
 
     apt-get update && apt-get install -y --no-install-recommends jq curl && rm -rf /var/lib/apt/lists/*
     curl -fsSLo kubectl "https://dl.k8s.io/release/$${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
