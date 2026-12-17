@@ -22,7 +22,7 @@ controllers:
         image:
           repository: mbentley/omada-controller
           pullPolicy: IfNotPresent
-          tag: 6.3.0.112
+          tag: 6.4.0.53
 
         env:
           - name: MANAGE_HTTP_PORT
