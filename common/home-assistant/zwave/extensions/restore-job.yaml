@@ -15,7 +15,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: backup
-          image: alpine:3.25.0
+          image: alpine:3.25.1
           imagePullPolicy: IfNotPresent
           command:
             - /scripts/backup_restore.sh

@@ -97,7 +97,7 @@ controllers:
         image:
           repository: alpine
           pullPolicy: IfNotPresent
-          tag: 3.25.0
+          tag: 3.25.1
         command:
           - /scripts/backup_restore.sh
         env: *app-env
