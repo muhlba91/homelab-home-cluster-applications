@@ -136,3 +136,12 @@ data:
         alerts:
           - type: ntfy
             priority: 5
+      - name: Omada Device Management
+        group: Internal - Infrastructure
+        url: tcp://omada-controller.omada-controller.svc.cluster.local.:29814
+        interval: 5m
+        conditions:
+          - "[CONNECTED] == true"
+        alerts:
+          - type: ntfy
+            priority: 4
