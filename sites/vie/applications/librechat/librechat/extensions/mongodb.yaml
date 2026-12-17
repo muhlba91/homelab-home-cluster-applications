@@ -10,7 +10,7 @@ metadata:
     - percona.com/delete-psmdb-pods-in-order
 spec:
   # renovate: datasource=docker packageName=percona/percona-server-mongodb-operator
-  crVersion: "1.23.1"
+  crVersion: "1.24.0"
 
   # renovate: datasource=docker packageName=percona/percona-server-mongodb versioning=regex:^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-(?<build>\d+)$
   image: percona/percona-server-mongodb:8.3.18-6
