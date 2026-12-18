@@ -205,13 +205,9 @@ data:
           titleMethod: completion
           models:
             default:
-              - mistral-small-latest
-              - mistral-medium-latest
+              - mistral-nano-latest
+              - mistral-flash-latest
               - mistral-large-latest
-              - devstral-small-latest
-              - devstral-medium-latest
-              - devstral-latest
-              - codestral-latest
             fetch: false
 
         - name: DeepSeek
