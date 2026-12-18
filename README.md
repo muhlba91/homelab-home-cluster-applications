@@ -176,8 +176,7 @@ The following applications are defined in [`sites/vie/applications/`](sites/vie/
     - [x] [Kubernetes MCP Server](https://github.com/containers/kubernetes-mcp-server) - MCP server to allow personal agents to interact with Kubernetes data.
     - [x] [Victoria Metrics MCP Server](https://github.com/VictoriaMetrics/mcp-victoriametrics) - MCP server to allow personal agents to interact with Victoria Metrics data.
     - [x] [Victoria Logs MCP Server](https://github.com/VictoriaMetrics/mcp-victorialogs) - MCP server to allow personal agents to interact with Victoria Logs data.
-  - [x] Bots
-    - [x] OpsBot ([`sites/vie/applications/agents/bot/opsbot/`](sites/vie/applications/agents/bot/opsbot/)) - Personal assistant bot for operations (metrics, logs, kubernetes, git analysis).
+  - [ ] Bots
 
 #### Home Assistant (VIE)
 
