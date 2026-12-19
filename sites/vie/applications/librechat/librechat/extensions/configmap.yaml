@@ -175,7 +175,7 @@ data:
           models:
             default:
               - gemini-flash-lite-latest
-              - gemini-hydrogen-latest
+              - gemini-helium-latest
               - gemini-neon-latest
               - gemini-carbon-latest
             fetch: false
