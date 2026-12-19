@@ -59,7 +59,7 @@ spec:
       - name: pgvector
         image:
           # renovate: datasource=docker packageName=ghcr.io/cloudnative-pg/pgvector versioning=regex:^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-19-trixie$
-          reference: ghcr.io/cloudnative-pg/pgvector:0.8.7-19-trixie
+          reference: ghcr.io/cloudnative-pg/pgvector:1.0.0-19-trixie
       - name: vchord
         image:
           # renovate: datasource=docker packageName=ghcr.io/pgsty/cnpg/vchord versioning=regex:^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)-19$

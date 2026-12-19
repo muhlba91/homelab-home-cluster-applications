@@ -14,7 +14,7 @@ spec:
   extensions:
     - name: vector
       # renovate: datasource=docker packageName=ghcr.io/cloudnative-pg/pgvector extractVersion=^(?<version>\d+\.\d+\.\d+)-19-trixie$
-      version: "0.8.7"
+      version: "1.0.0"
     - name: vchord
       # renovate: datasource=docker packageName=ghcr.io/pgsty/cnpg/vchord extractVersion=^(?<version>\d+\.\d+\.\d+)-19$
       version: "1.5.0"
