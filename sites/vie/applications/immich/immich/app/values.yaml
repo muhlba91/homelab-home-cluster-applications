@@ -20,7 +20,7 @@ controllers:
         image:
           repository: ghcr.io/immich-app/immich-server
           pullPolicy: IfNotPresent
-          tag: v3.4.3
+          tag: v4.0.0
 
         envFrom:
           - configMapRef:
@@ -101,7 +101,7 @@ controllers:
         image:
           repository: ghcr.io/immich-app/immich-machine-learning
           pullPolicy: IfNotPresent
-          tag: v3.4.3-cuda
+          tag: v4.0.0-cuda
 
         envFrom:
           - configMapRef:
