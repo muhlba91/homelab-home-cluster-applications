@@ -47,7 +47,7 @@ controllers:
         image:
           repository: alpine/k8s
           pullPolicy: IfNotPresent
-          tag: 1.37.4
+          tag: 1.38.0
 
         command:
           - /scripts/grafana.sh
