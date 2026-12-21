@@ -22,9 +22,13 @@ provider:
   webhook:
     image:
       repository: ghcr.io/muhlba91/external-dns-provider-adguard
-      tag: v11.2.2
+      tag: v12.0.0
     service:
       port: 8888
+    livenessProbe:
+      httpGet:
+        path: /livez
+        port: http-webhook
     env:
       - name: LOG_LEVEL
         value: info
@@ -37,6 +41,8 @@ provider:
           secretKeyRef:
             name: adguard-home-admin-password
             key: ADGUARD_ADMIN_PASSWORD
+      - name: DOMAIN_FILTER
+        value: "internal.muehlbachler.io,internal.muehlbachler.xyz"
       - name: SERVER_HOST
         value: "0.0.0.0"
       - name: HEALTHZ_HOST
