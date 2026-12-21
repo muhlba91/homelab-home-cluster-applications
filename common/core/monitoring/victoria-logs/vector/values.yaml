@@ -108,6 +108,21 @@ customConfig:
         .namespace = .kubernetes.pod_namespace
         del(.message)
         del(.kubernetes.pod_annotations)
+    drop_mongod_noise:
+      # per-connection mongod messages make up most of the log volume
+      type: filter
+      inputs:
+        - kubernetes_parser
+      condition: |
+        !(.kubernetes.container_name == "mongod" && includes([
+          "Ingress TLS handshake complete",
+          "Client connecting with server's own TLS certificate",
+          "Connection not authenticating",
+          "Received first command on ingress connection since session start or auth handshake",
+          "Interrupted operation as its client disconnected",
+          "Successfully authenticated",
+          "Auth metrics report"
+        ], .msg))
     mikrotik_parser:
       type: remap
       inputs:
@@ -175,7 +190,7 @@ customConfig:
       endpoints:
         - http://victoria-logs-server:9428/insert/elasticsearch/
       inputs:
-        - kubernetes_parser
+        - drop_mongod_noise
         - mikrotik_parser
         - network_parser
         - linux_parser
