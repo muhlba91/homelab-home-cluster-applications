@@ -109,6 +109,13 @@ prometheus-node-exporter:
   service:
     ipDualStack:
       enabled: true
+  # rapl collector reads root-only /sys/class/powercap/*/energy_uj
+  containerSecurityContext:
+    runAsUser: 0
+    runAsNonRoot: false
+    capabilities:
+      drop:
+        - ALL
   resources:
     requests:
       cpu: 3m
