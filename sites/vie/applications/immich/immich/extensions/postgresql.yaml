@@ -53,6 +53,13 @@ spec:
         name: immich-database
 
   postgresql:
+    parameters:
+      # compress full-page images in the wal
+      wal_compression: zstd
+      # fewer checkpoints mean fewer full-page images
+      checkpoint_timeout: 30min
+      # acknowledge commits before the wal flush, a crash loses under a second
+      synchronous_commit: "off"
     shared_preload_libraries:
       - vchord
     extensions:
