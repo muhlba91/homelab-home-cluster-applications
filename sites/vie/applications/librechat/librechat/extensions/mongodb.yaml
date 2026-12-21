@@ -55,7 +55,7 @@ spec:
   backup:
     enabled: true
     # renovate: datasource=docker packageName=percona/percona-backup-mongodb
-    image: percona/percona-backup-mongodb:2.17.1
+    image: percona/percona-backup-mongodb:2.18.0
     resources:
       requests:
         cpu: 4m
