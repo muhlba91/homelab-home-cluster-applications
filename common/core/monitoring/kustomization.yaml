@@ -7,3 +7,4 @@ resources:
   - ./victoria-logs/
   - ./grafana/
   - ./prometheus-snmp-exporter/
+  - ./prometheus-smartctl-exporter/

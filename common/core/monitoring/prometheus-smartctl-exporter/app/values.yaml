@@ -1,0 +1,14 @@
+---
+serviceMonitor:
+  enabled: true
+
+service:
+  ipDualStack:
+    enabled: true
+
+resources:
+  requests:
+    cpu: 5m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
