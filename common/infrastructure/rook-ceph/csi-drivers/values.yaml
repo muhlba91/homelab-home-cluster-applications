@@ -17,6 +17,8 @@ drivers:
   rbd:
     enabled: true
     name: rook-ceph.rbd.csi.ceph.com
+    # needs the csi-addons controller for the scheduled reclaim space jobs
+    deployCsiAddons: true
     log:
       rotation:
         enabled: false

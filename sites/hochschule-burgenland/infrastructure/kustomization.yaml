@@ -14,4 +14,5 @@ resources:
   - ../../../common/infrastructure/gateway-api/
   - ../../../common/infrastructure/kgateway/
   - ./traefik/
+  - ../../../common/infrastructure/csi-addons/
   - ./rook-ceph/
