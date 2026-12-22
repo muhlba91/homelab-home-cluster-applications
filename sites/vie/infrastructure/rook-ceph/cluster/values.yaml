@@ -10,7 +10,7 @@ toolbox:
 
 cephImage:
   repository: quay.io/ceph/ceph
-  tag: v20.2.5
+  tag: v21.2.0
   allowUnsupported: false
 
 cephClusterSpec:
@@ -45,6 +45,15 @@ cephClusterSpec:
       bdev_flock_retry: "20"
       bluefs_buffered_io: "false"
       mon_data_avail_warn: "10"
+      # send trim to the drives so freed blocks are reclaimed by the SSD
+      bdev_enable_discard: "true"
+      bdev_async_discard_threads: "1"
+    mon:
+      # skip the store compaction on every trim to cut mon writes
+      mon_compact_on_trim: "false"
+    osd:
+      # ignore one-off slow ops, warn on repeated ones
+      bluestore_slow_ops_warn_threshold: "5"
   mon:
     count: 1
     allowMultiplePerNode: true
@@ -117,26 +126,16 @@ cephBlockPools:
         enabled: false
     storageClass:
       enabled: false
-
-cephECBlockPools:
-  - name: ceph-ec-pool
+  - name: ceph-pool
     spec:
-      metadataPool:
-        failureDomain: osd
-        replicated:
-          size: 3
-          requireSafeReplicaSize: false
-      dataPool:
-        failureDomain: osd
-        erasureCoded:
-          dataChunks: 2
-          codingChunks: 1
-        parameters:
-          allow_ec_optimizations: "true"
-    parameters:
-      clusterID: rook-ceph
-      imageFormat: "2"
-      imageFeatures: layering,fast-diff,object-map,deep-flatten,exclusive-lock
+      failureDomain: osd
+      replicated:
+        size: 3
+        requireSafeReplicaSize: false
+      parameters:
+        compression_mode: none
+      mirroring:
+        enabled: false
     storageClass:
       enabled: true
       provisioner: rook-ceph.rbd.csi.ceph.com
@@ -144,6 +143,27 @@ cephECBlockPools:
       isDefault: true
       allowVolumeExpansion: true
       reclaimPolicy: Delete
+      annotations:
+        reclaimspace.csiaddons.openshift.io/schedule: "@weekly"
+      parameters:
+        imageFormat: "2"
+        imageFeatures: layering,fast-diff,object-map,deep-flatten,exclusive-lock
+        mapOptions: osd_request_timeout=60
+        csi.storage.k8s.io/provisioner-secret-name: rook-csi-rbd-provisioner
+        csi.storage.k8s.io/provisioner-secret-namespace: rook-ceph
+        csi.storage.k8s.io/controller-expand-secret-name: rook-csi-rbd-provisioner
+        csi.storage.k8s.io/controller-expand-secret-namespace: rook-ceph
+        csi.storage.k8s.io/controller-publish-secret-name: rook-csi-rbd-provisioner
+        csi.storage.k8s.io/controller-publish-secret-namespace: rook-ceph
+        csi.storage.k8s.io/node-stage-secret-name: rook-csi-rbd-node
+        csi.storage.k8s.io/node-stage-secret-namespace: rook-ceph
+        csi.storage.k8s.io/controller-modify-secret-name: rook-csi-rbd-provisioner
+        csi.storage.k8s.io/controller-modify-secret-namespace: rook-ceph
+        csi.storage.k8s.io/node-publish-secret-name: rook-csi-rbd-node
+        csi.storage.k8s.io/node-publish-secret-namespace: rook-ceph
+        csi.storage.k8s.io/fstype: ext4
+
+cephECBlockPools: []
 
 cephFileSystems: []
 

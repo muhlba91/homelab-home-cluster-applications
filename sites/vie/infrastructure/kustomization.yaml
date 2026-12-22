@@ -13,5 +13,6 @@ resources:
   - ../../../common/infrastructure/reloader/
   - ../../../common/infrastructure/gateway-api/
   - ../../../common/infrastructure/kgateway/
+  - ../../../common/infrastructure/csi-addons/
   - ./rook-ceph/
   - ./flux-extensions/

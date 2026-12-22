@@ -1,0 +1,39 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/kustomize.toolkit.fluxcd.io/kustomization_v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: csi-addons
+  namespace: flux-system
+spec:
+  sourceRef:
+    kind: GitRepository
+    name: csi-addons
+  path: ./deploy/controller/
+  interval: 10m
+  retryInterval: 2m
+  prune: true
+  force: false
+  wait: true
+  images:
+    - name: quay.io/csiaddons/k8s-controller
+      # renovate: datasource=docker packageName=quay.io/csiaddons/k8s-controller
+      newTag: v0.15.1
+  patches:
+    - patch: |-
+        apiVersion: apps/v1
+        kind: Deployment
+        metadata:
+          name: not-used
+        spec:
+          template:
+            spec:
+              containers:
+                - name: manager
+                  resources:
+                    limits:
+                      # no limit: trimming the disks can use a lot of cpu
+                      cpu: null
+      target:
+        kind: Deployment
+        name: csi-addons-controller-manager

@@ -10,7 +10,7 @@ toolbox:
 
 cephImage:
   repository: quay.io/ceph/ceph
-  tag: v20.2.5
+  tag: v21.2.0
   allowUnsupported: false
 
 cephClusterSpec:
@@ -124,7 +124,7 @@ cephBlockPools:
         size: 2
         requireSafeReplicaSize: false
       parameters:
-        compression_mode: aggressive
+        compression_mode: none
       mirroring:
         enabled: false
     storageClass:
@@ -134,9 +134,12 @@ cephBlockPools:
       isDefault: true
       allowVolumeExpansion: true
       reclaimPolicy: Delete
+      annotations:
+        reclaimspace.csiaddons.openshift.io/schedule: "@weekly"
       parameters:
         imageFormat: "2"
         imageFeatures: layering,fast-diff,object-map,deep-flatten,exclusive-lock
+        mapOptions: osd_request_timeout=60
         csi.storage.k8s.io/provisioner-secret-name: rook-csi-rbd-provisioner
         csi.storage.k8s.io/provisioner-secret-namespace: rook-ceph
         csi.storage.k8s.io/controller-expand-secret-name: rook-csi-rbd-provisioner
