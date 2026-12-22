@@ -22,8 +22,6 @@ defaultDashboards:
 defaultRules:
   create: true
   groups:
-    etcd:
-      create: false
     vmcluster:
       create: false
     alertmanager:
@@ -145,8 +143,6 @@ kubelet:
         - action: labeldrop
           regex: (id|name)
         - action: labeldrop
-          regex: "extensions_talos_dev_.*"
-        - action: labeldrop
           regex: "feature_node_kubernetes_io_.*"
         - action: labeldrop
           regex: "nvidia_com_.*"
@@ -155,25 +151,21 @@ kubelet:
             - __name__
           regex: (rest_client_request_duration_seconds_bucket|rest_client_request_duration_seconds_sum|rest_client_request_duration_seconds_count)
 
-kubeApiserver:
+kubeApiServer:
   enabled: true
 
 kubeControllerManager:
   enabled: true
-  service:
-    selector:
-      component: kube-controller-manager
+  endpoints:
+    - "${NODE_IPV4}"
   vmScrape:
     spec:
-      jobLabel: jobLabel
       endpoints:
         - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
           port: http-metrics
           scheme: https
           tlsConfig:
             insecureSkipVerify: true
-            caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-            serverName: localhost
 
 kubeDns:
   enabled: false
@@ -182,25 +174,30 @@ coreDns:
   enabled: true
 
 kubeEtcd:
-  # restricted by certificates
-  enabled: false
+  enabled: true
+  endpoints:
+    - "${NODE_IPV4}"
+  service:
+    port: 2381
+    targetPort: 2381
+  vmScrape:
+    spec:
+      endpoints:
+        - port: http-metrics
+          scheme: http
 
 kubeScheduler:
   enabled: true
-  service:
-    selector:
-      component: kube-scheduler
+  endpoints:
+    - "${NODE_IPV4}"
   vmScrape:
     spec:
-      jobLabel: jobLabel
       endpoints:
         - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
           port: http-metrics
           scheme: https
           tlsConfig:
             insecureSkipVerify: true
-            caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-            serverName: 127.0.0.1
 
 kubeProxy:
   enabled: false

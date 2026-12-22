@@ -5,6 +5,6 @@ metadata:
   name: default
 spec:
   blocks:
-    - cidr: 10.111.0.0/16
-    - cidr: fc00:db8:111::/96
+    - cidr: 10.150.160.0/19
+    - cidr: fdb9:4fc:8c6d:103::/64
   disabled: false
