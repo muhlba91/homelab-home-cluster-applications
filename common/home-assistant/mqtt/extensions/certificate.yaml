@@ -4,6 +4,7 @@ kind: Certificate
 metadata:
   name: emqx-tls
 spec:
+  # TODO: validate mqtt consumer support for ecdsa-p384
   dnsNames:
     - mqtt.iot.${LOCAL_INTERNAL_DOMAIN}
     - mqtt.iot.${INTERNAL_DOMAIN}

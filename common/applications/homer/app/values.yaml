@@ -77,6 +77,8 @@ rawResources:
       metadata:
         annotations:
           cert-manager.io/cluster-issuer: "${CLUSTER_ISSUER}"
+          cert-manager.io/private-key-algorithm: "${CERT_MANAGER_KEY_ALGORITHM}"
+          cert-manager.io/private-key-size: ${CERT_MANAGER_KEY_SIZE}
           external-dns.kubernetes.io/provider: "${EXTERNAL_DNS_PROVIDER}"
       spec:
         parentRef:
