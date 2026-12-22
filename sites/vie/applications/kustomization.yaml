@@ -11,6 +11,5 @@ resources:
   - ./immich/
   - ./librechat/
   - ./mealie/
-  - ./qdrant/
   - ./agents/
   - ./landing-page/

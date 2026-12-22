@@ -169,7 +169,6 @@ The following applications are defined in [`sites/vie/applications/`](sites/vie/
 - [x] [Immich](https://immich.app) - Photo management solution.
 - [x] [LibreChat](https://librechat.ai) - Open-source chat application for AI conversations.
 - [x] [Mealie](https://mealie.io) - Recipe management application.
-- [x] [Qdrant](https://qdrant.tech) - Vector database, used by zoocode for codebase indexing.
 - [x] Homer (internal and external under [`sites/vie/applications/landing-page/`](sites/vie/applications/landing-page/))
 - [x] Personal Agents and Assistants
   - [x] MCP Servers
