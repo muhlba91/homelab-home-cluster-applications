@@ -61,34 +61,3 @@ resources:
     memory: 512Mi
   limits:
     memory: 768Mi
-
-# https://github.com/aquasecurity/trivy-operator/issues/2566
-# configure node collector for Talos Linux (only mount writable /var paths)
-nodeCollector:
-  useNodeSelector: false
-  volumeMounts:
-    - mountPath: /var/lib/etcd
-      name: var-lib-etcd
-      readOnly: true
-    - mountPath: /var/lib/kubelet
-      name: var-lib-kubelet
-      readOnly: true
-    - mountPath: /var/lib/kube-scheduler
-      name: var-lib-kube-scheduler
-      readOnly: true
-    - mountPath: /var/lib/kube-controller-manager
-      name: var-lib-kube-controller-manager
-      readOnly: true
-  volumes:
-    - name: var-lib-etcd
-      hostPath:
-        path: /var/lib/etcd
-    - name: var-lib-kubelet
-      hostPath:
-        path: /var/lib/kubelet
-    - name: var-lib-kube-scheduler
-      hostPath:
-        path: /var/lib/kube-scheduler
-    - name: var-lib-kube-controller-manager
-      hostPath:
-        path: /var/lib/kube-controller-manager

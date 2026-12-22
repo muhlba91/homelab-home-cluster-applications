@@ -10,10 +10,10 @@ ipam:
   operator:
     clusterPoolIPv4PodCIDRList:
       - ${CILIUM_IPV4_POD_CIDR}
-    clusterPoolIPv4MaskSize: 24
+    clusterPoolIPv4MaskSize: 23
     clusterPoolIPv6PodCIDRList:
       - ${CILIUM_IPV6_POD_CIDR}
-    clusterPoolIPv6MaskSize: 120
+    clusterPoolIPv6MaskSize: 112
 
 ipv6:
   enabled: true
