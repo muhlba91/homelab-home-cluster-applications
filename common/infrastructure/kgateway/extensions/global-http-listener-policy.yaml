@@ -16,3 +16,26 @@ spec:
       upgradeConfig:
         enabledUpgrades:
           - websocket
+      # failures only, to keep the volume low
+      accessLog:
+        - fileSink:
+            path: /dev/stdout
+            jsonFormat:
+              level: warn
+              msg: "%RESPONSE_CODE% %REQ(:METHOD)% %REQ(:AUTHORITY)%%REQ(X-ENVOY-ORIGINAL-PATH?:PATH)%"
+              response_code: "%RESPONSE_CODE%"
+              response_flags: "%RESPONSE_FLAGS%"
+              duration_ms: "%DURATION%"
+              client: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+              upstream: "%UPSTREAM_CLUSTER%"
+          filter:
+            orFilter:
+              - statusCodeFilter:
+                  op: GE
+                  value: 500
+              # upstream dropped, reset or timed out, also after a 200 was sent
+              - responseFlagFilter:
+                  flags:
+                    - UC
+                    - UR
+                    - UT
