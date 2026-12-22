@@ -24,6 +24,11 @@ data:
   PUBLIC_CLUSTER_ISSUER: cluster-issuer-muehlbachler-xyz
   INTERNAL_CLUSTER_ISSUER: cluster-issuer-muehlbachler-xyz
 
+  # cert-manager private keys
+  CERT_MANAGER_KEY_ALGORITHM: ECDSA
+  # inner quotes keep the size a string after flux substitution
+  CERT_MANAGER_KEY_SIZE: '"384"'
+
   # CIDRs
   CILIUM_IPV4_POD_CIDR: "10.151.0.0/17"
   CILIUM_IPV6_POD_CIDR: "fdd7:6a30:72a4:101::/96"
