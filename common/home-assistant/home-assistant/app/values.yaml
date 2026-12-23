@@ -34,7 +34,7 @@ controllers:
             cpu: 14m
             memory: 31Mi
           limits:
-            memory: 31Mi
+            memory: 48Mi
       home-assistant:
         image: &ha-image
           repository: ghcr.io/home-assistant/home-assistant
