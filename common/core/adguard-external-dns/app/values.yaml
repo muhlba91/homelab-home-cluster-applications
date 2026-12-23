@@ -9,10 +9,6 @@ interval: 2m
 
 logLevel: warning
 
-domainFilters:
-  - internal.muehlbachler.io
-  - internal.muehlbachler.xyz
-
 annotationFilter: "external-dns.kubernetes.io/provider=internal"
 
 policy: sync
@@ -41,8 +37,6 @@ provider:
           secretKeyRef:
             name: adguard-home-admin-password
             key: ADGUARD_ADMIN_PASSWORD
-      - name: DOMAIN_FILTER
-        value: "internal.muehlbachler.io,internal.muehlbachler.xyz"
       - name: SERVER_HOST
         value: "0.0.0.0"
       - name: HEALTHZ_HOST
