@@ -69,9 +69,15 @@ cephClusterSpec:
     enabled: true
     ssl: false
   storage:
-    useAllNodes: true
+    useAllNodes: false
     useAllDevices: false
-    deviceFilter: "^sd[a-c]"
+    nodes:
+      - name: home-cluster-001
+        # by WWN: the kernel names depend on the boot order
+        devices:
+          - name: /dev/disk/by-id/wwn-0x5001b44dd4446a99
+          - name: /dev/disk/by-id/wwn-0x5001b44dd4446c49
+          - name: /dev/disk/by-id/wwn-0x5001b44dd4446e72
   priorityClassNames:
     all: system-node-critical
   resources:
