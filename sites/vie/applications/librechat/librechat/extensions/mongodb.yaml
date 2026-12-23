@@ -44,6 +44,7 @@ spec:
           cpu: 83m
           memory: 539Mi
         limits:
+          # required for restores to complete
           memory: 768Mi
       volumeSpec:
         persistentVolumeClaim:
@@ -61,6 +62,7 @@ spec:
         cpu: 4m
         memory: 256Mi
       limits:
+        # required for restores to complete
         memory: 1Gi
     storages:
       scaleway:
