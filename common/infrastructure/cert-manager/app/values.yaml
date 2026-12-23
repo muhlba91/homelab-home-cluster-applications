@@ -31,7 +31,7 @@ cainjector:
       cpu: 3m
       memory: 131Mi
     limits:
-      memory: 131Mi
+      memory: 192Mi
 
 resources:
   requests:

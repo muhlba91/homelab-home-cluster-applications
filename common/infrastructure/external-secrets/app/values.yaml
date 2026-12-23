@@ -23,4 +23,4 @@ certController:
       cpu: 3m
       memory: 86Mi
     limits:
-      memory: 86Mi
+      memory: 128Mi

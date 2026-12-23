@@ -110,9 +110,9 @@ drivers:
         plugin:
           requests:
             cpu: 3m
-            memory: 24Mi
-          limits:
             memory: 32Mi
+          limits:
+            memory: 64Mi
         provisioner:
           requests:
             cpu: 4m
@@ -145,9 +145,9 @@ drivers:
         plugin:
           requests:
             cpu: 3m
-            memory: 24Mi
-          limits:
             memory: 32Mi
+          limits:
+            memory: 64Mi
         registrar:
           requests:
             cpu: 3m

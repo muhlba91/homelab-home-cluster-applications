@@ -52,4 +52,4 @@ resources:
     cpu: 3m
     memory: 46Mi
   limits:
-    memory: 46Mi
+    memory: 64Mi

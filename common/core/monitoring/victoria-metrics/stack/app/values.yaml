@@ -47,7 +47,7 @@ vmsingle:
         cpu: 39m
         memory: 1391Mi
       limits:
-        memory: 1391Mi
+        memory: 1792Mi
     storage:
       storageClassName: ${DEFAULT_STORAGE_CLASS}
       accessModes:
@@ -85,13 +85,13 @@ vmagent:
         memory: 518Mi
       limits:
         # required to be higher than requests
-        memory: 768Mi
+        memory: 896Mi
     configReloaderResources:
       requests:
         cpu: 3m
         memory: 18Mi
       limits:
-        memory: 18Mi
+        memory: 32Mi
 
 grafana:
   enabled: false
