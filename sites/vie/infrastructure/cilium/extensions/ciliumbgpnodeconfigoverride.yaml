@@ -1,0 +1,12 @@
+---
+apiVersion: cilium.io/v2
+kind: CiliumBGPNodeConfigOverride
+metadata:
+  name: home-cluster-001
+spec:
+  bgpInstances:
+    - name: "64551"
+      peers:
+        - name: router-001
+          # the router accepts only the static address, not the DHCPv6 lease
+          localAddress: 2a01:aea0:dd3:25a:1000:1:1:1
