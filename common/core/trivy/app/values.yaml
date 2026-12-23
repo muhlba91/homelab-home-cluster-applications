@@ -49,7 +49,7 @@ trivy:
         cpu: 3m
         memory: 208Mi
       limits:
-        memory: 384Mi
+        memory: 768Mi
 
 compliance:
   reportType: summary
