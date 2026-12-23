@@ -62,9 +62,9 @@ spec:
     resources:
       requests:
         cpu: 4m
-        memory: 266Mi
+        memory: 256Mi
       limits:
-        memory: 266Mi
+        memory: 512Mi
     storages:
       scaleway:
         type: s3
