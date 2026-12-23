@@ -60,10 +60,10 @@ spec:
     resources:
       requests:
         cpu: 4m
-        memory: 256Mi
+        memory: 512Mi
       limits:
         # required for restores to complete
-        memory: 1Gi
+        memory: 768Mi
     storages:
       scaleway:
         type: s3
