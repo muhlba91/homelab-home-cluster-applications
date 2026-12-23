@@ -44,7 +44,7 @@ spec:
           cpu: 83m
           memory: 539Mi
         limits:
-          memory: 539Mi
+          memory: 768Mi
       volumeSpec:
         persistentVolumeClaim:
           storageClassName: ${DEFAULT_STORAGE_CLASS}
