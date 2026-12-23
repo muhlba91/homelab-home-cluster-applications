@@ -51,9 +51,6 @@ spec:
       owner: mealie
       secret:
         name: mealie-database
-      # temporary: stale timeline history in the archive; remove after the recovery
-      recoveryTarget:
-        targetTLI: "1"
 
   postgresql:
     parameters:
