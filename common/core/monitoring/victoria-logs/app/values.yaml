@@ -14,7 +14,7 @@ server:
     retentionPeriod: 3d
     retention.maxDiskUsagePercent: "85"
   persistentVolume:
-    storageClassName: ${DEFAULT_STORAGE_CLASS}
+    storageClassName: ${LOCAL_STORAGE_CLASS}
     size: 20Gi
   service:
     type: ClusterIP

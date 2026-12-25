@@ -49,7 +49,7 @@ vmsingle:
       limits:
         memory: 3Gi
     storage:
-      storageClassName: ${DEFAULT_STORAGE_CLASS}
+      storageClassName: ${LOCAL_STORAGE_CLASS}
       accessModes:
         - ReadWriteOnce
       resources:
