@@ -1,0 +1,17 @@
+---
+# defined here and not by the chart, which is installed before the scrape CRDs exist
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMServiceScrape
+metadata:
+  name: local-pv-lvm-node
+spec:
+  namespaceSelector:
+    matchNames:
+      - local-pv
+  selector:
+    matchLabels:
+      name: openebs-lvm-node
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 1m

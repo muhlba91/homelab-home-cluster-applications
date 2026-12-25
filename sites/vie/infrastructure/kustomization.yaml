@@ -15,4 +15,5 @@ resources:
   - ../../../common/infrastructure/kgateway/
   - ../../../common/infrastructure/csi-addons/
   - ./rook-ceph/
+  - ../../../common/infrastructure/local-pv-lvm/
   - ./flux-extensions/

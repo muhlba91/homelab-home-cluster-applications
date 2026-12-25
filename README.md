@@ -63,6 +63,7 @@ The following applications are defined in [`common/infrastructure/`](common/infr
 - [x] [Kubelet Serving Cert Approver](https://github.com/alex1989hu/kubelet-serving-cert-approver) - Enables automatic certificate approval by the kubelet.
 - [x] [Metrics Server](https://github.com/kubernetes-sigs/metrics-server) - Collects container resource metrics.
 - [x] [NVIDIA GPU Operator](https://github.com/NVIDIA/gpu-operator) - Makes the NVIDIA GPU accessible in the cluster.
+- [x] [OpenEBS LVM LocalPV](https://github.com/openebs/lvm-localpv) - Provides node-local persistent volumes on the `local-pv` volume group of the infrastructure repository.
 - [x] [Reflector](https://github.com/reflector/reflector) - Watches Kubernetes resources and reflects changes to another namespace.
 - [x] [Reloader](https://github.com/stakater/Reloader) - Automatically reloads Kubernetes resources when secrets or configmaps change.
 - [x] [Rook Ceph](https://rook.io) - Manages persistent storage in the cluster.
@@ -131,6 +132,7 @@ The following applications are defined in [`sites/vie/infrastructure/`](sites/vi
 - [x] gateway-api
 - [x] kgateway
 - [x] Rook Ceph
+- [x] OpenEBS LVM LocalPV
 - [x] Flux Extensions ([`sites/vie/infrastructure/flux-extensions/`](sites/vie/infrastructure/flux-extensions/)) - Provides GitHub alerts and external secrets for Flux.
 
 #### Core Applications (VIE)
@@ -141,7 +143,8 @@ The following applications are defined in [`sites/vie/core/`](sites/vie/core/).
 - [x] CloudNativePG
 - [x] KRR
 - [x] Monitoring (full stack, see above)
-  - [x] Static scrapes ([`sites/vie/core/monitoring/scrapes/`](sites/vie/core/monitoring/scrapes/)) - Victoria Metrics static scrapes of devices outside the cluster.
+  - [x] Static scrapes ([`sites/vie/core/monitoring/scrapes/`](sites/vie/core/monitoring/scrapes/)) - Victoria Metrics scrapes of devices outside the cluster and of the local volume driver.
+    - [x] OpenEBS LVM LocalPV - Volume group and volume metrics.
     - [x] Router (`vie-router-001`)
       - [x] [Node Exporter](https://github.com/prometheus/node_exporter) - System metrics.
       - [x] [Kea Exporter](https://github.com/mweinelt/kea-exporter) - DHCP leases and pools.
@@ -299,6 +302,13 @@ The following services also have Git repositories to store their configuration w
 - [Ring MQTT](https://github.com/muhlba91/homelab-ring-mqtt-configuration)
 
 ---
+
+## Growing a Local Volume
+
+Volumes of the StorageClass `local-pv-lvm` can grow but not shrink, and need free space in the volume group (grow it first, see the infrastructure repository).
+
+- VMSingle: raise the size in the values and merge it.
+- VictoriaLogs: the claim templates of a StatefulSet are immutable. Suspend the HelmRelease, patch the size of the claim, delete the StatefulSet with `--cascade=orphan`, merge the new size and resume.
 
 ## Scripts
 

@@ -1,0 +1,106 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ${APPLICATION}
+  namespace: flux-system
+spec:
+  releaseName: ${APPLICATION}
+  targetNamespace: ${APPLICATION_NAMESPACE}
+  interval: 10m
+  maxHistory: 3
+  install:
+    createNamespace: true
+    crds: Create
+    strategy:
+      name: RetryOnFailure
+  upgrade:
+    crds: CreateReplace
+    remediation:
+      retries: -1
+  rollback:
+    recreate: true
+  postRenderers:
+    # cuts the permissions of chart 1.10.1 to what is used without snapshots; the rest is in rbac.yaml.
+    # Each list replaces the chart's, so compare them on every chart update
+    - kustomize:
+        patches:
+          - target:
+              kind: ClusterRole
+              name: openebs-lvm-provisioner-role
+            patch: |
+              apiVersion: rbac.authorization.k8s.io/v1
+              kind: ClusterRole
+              metadata:
+                name: openebs-lvm-provisioner-role
+              rules:
+                - apiGroups: [""]
+                  resources: ["persistentvolumes"]
+                  verbs: ["get", "list", "watch", "create", "patch", "delete"]
+                - apiGroups: [""]
+                  resources: ["persistentvolumeclaims"]
+                  verbs: ["get", "list", "watch", "update"]
+                - apiGroups: [""]
+                  resources: ["persistentvolumeclaims/status"]
+                  verbs: ["patch"]
+                - apiGroups: [""]
+                  resources: ["events"]
+                  verbs: ["create", "patch"]
+                - apiGroups: [""]
+                  resources: ["nodes"]
+                  verbs: ["get", "list", "watch"]
+                - apiGroups: ["storage.k8s.io"]
+                  resources: ["storageclasses", "csinodes", "volumeattributesclasses"]
+                  verbs: ["get", "list", "watch"]
+          - target:
+              kind: ClusterRole
+              name: openebs-lvm-snapshotter-role
+            patch: |
+              apiVersion: rbac.authorization.k8s.io/v1
+              kind: ClusterRole
+              metadata:
+                name: openebs-lvm-snapshotter-role
+              rules:
+                - apiGroups: ["snapshot.storage.k8s.io"]
+                  resources: ["volumesnapshotclasses", "volumesnapshotcontents"]
+                  verbs: ["get", "list", "watch"]
+          - target:
+              kind: ClusterRole
+              name: openebs-lvm-driver-registrar-role
+            patch: |
+              apiVersion: rbac.authorization.k8s.io/v1
+              kind: ClusterRole
+              metadata:
+                name: openebs-lvm-driver-registrar-role
+              rules:
+                - apiGroups: [""]
+                  resources: ["nodes"]
+                  verbs: ["get"]
+                - apiGroups: ["local.openebs.io"]
+                  resources: ["lvmvolumes", "lvmsnapshots"]
+                  verbs: ["list", "watch"]
+          # LVM grows volumes online, so the resizer does not have to read Pods
+          - target:
+              kind: Deployment
+              name: .*-controller
+            patch: |
+              - op: test
+                path: /spec/template/spec/containers/0/name
+                value: csi-resizer
+              - op: add
+                path: /spec/template/spec/containers/0/args/-
+                value: --handle-volume-inuse-error=false
+  chart:
+    spec:
+      chart: lvm-localpv
+      version: 1.10.1
+      reconcileStrategy: ChartVersion
+      sourceRef:
+        kind: HelmRepository
+        name: openebs-lvm-localpv
+        namespace: flux-system
+  valuesFrom:
+    - kind: ConfigMap
+      name: ${APPLICATION}-values
+      valuesKey: values.yaml

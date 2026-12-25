@@ -1,0 +1,14 @@
+---
+analytics:
+  enabled: false
+
+crds:
+  csi:
+    volumeSnapshots:
+      # the snapshotter sidecar needs them, and nothing else in the cluster installs them
+      enabled: true
+
+lvmController:
+  replicas: 1
+  snapshotController:
+    enabled: false

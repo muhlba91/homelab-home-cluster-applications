@@ -59,3 +59,4 @@ data:
 
   # storage classes
   DEFAULT_STORAGE_CLASS: "rook-ceph-block"
+  LOCAL_STORAGE_CLASS: "local-pv-lvm"

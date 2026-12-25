@@ -55,3 +55,5 @@ data:
 
   # storage classes
   DEFAULT_STORAGE_CLASS: "rook-ceph-block"
+  # this site has no local volume group
+  LOCAL_STORAGE_CLASS: "rook-ceph-block"
