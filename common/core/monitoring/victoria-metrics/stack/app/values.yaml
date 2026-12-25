@@ -45,9 +45,9 @@ vmsingle:
     resources:
       requests:
         cpu: 39m
-        memory: 1391Mi
+        memory: 1536Mi
       limits:
-        memory: 1792Mi
+        memory: 3Gi
     storage:
       storageClassName: ${DEFAULT_STORAGE_CLASS}
       accessModes:
