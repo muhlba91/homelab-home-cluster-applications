@@ -10,5 +10,21 @@ crds:
 
 lvmController:
   replicas: 1
+  # per container of the pod
+  resources:
+    requests:
+      cpu: 3m
+      memory: 32Mi
+    limits:
+      memory: 64Mi
   snapshotController:
     enabled: false
+
+lvmNode:
+  # per container of the pod
+  resources:
+    requests:
+      cpu: 5m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
