@@ -173,7 +173,7 @@ controllers:
         image:
           repository: ghcr.io/crazy-max/samba
           pullPolicy: IfNotPresent
-          tag: "4.23.8"
+          tag: "4.23.15"
 
         env:
           - name: TZ
@@ -234,7 +234,7 @@ controllers:
         image:
           repository: ghcr.io/crazy-max/samba
           pullPolicy: IfNotPresent
-          tag: "4.23.8"
+          tag: "4.23.15"
 
         env:
           - name: TZ
