@@ -94,7 +94,7 @@ drivers:
             memory: 16Mi
 
   cephfs:
-    enabled: true
+    enabled: false
     name: rook-ceph.cephfs.csi.ceph.com
     log:
       rotation:
