@@ -133,7 +133,8 @@ customConfig:
           "Interrupted operation as its client disconnected",
           "Successfully authenticated",
           "Auth metrics report",
-          "Error sending response to client. Ending connection from remote"
+          "Error sending response to client. Ending connection from remote",
+          "Hinted index could not provide a bounded scan, reverting to whole index scan"
         ], .msg)) &&
         !(.kubernetes.container_name == "mongod" && .c == "WTCHKPT" && .s == "I")
     mikrotik_parser:
