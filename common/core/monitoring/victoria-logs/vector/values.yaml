@@ -106,10 +106,21 @@ customConfig:
                   "unknown-service"
         .pod = .kubernetes.pod_name || "unknown-pod"
         .namespace = .kubernetes.pod_namespace
+        # both databases log their severity in a field of their own
+        if .kubernetes.container_name == "mongod" && exists(.s) {
+          mongo_levels = {"F": "crit", "E": "error", "W": "warn", "I": "info"}
+          .level = get(mongo_levels, [to_string(.s) ?? ""]) ?? null
+          .level = .level || "debug"
+        }
+        if .logger == "postgres" && exists(.record.error_severity) {
+          postgres_levels = {"PANIC": "crit", "FATAL": "crit", "ERROR": "error", "WARNING": "warn"}
+          .level = get(postgres_levels, [to_string(.record.error_severity) ?? ""]) ?? null
+          .level = .level || "info"
+        }
         del(.message)
         del(.kubernetes.pod_annotations)
     drop_mongod_noise:
-      # per-connection mongod messages make up most of the log volume
+      # per-connection and checkpoint mongod messages make up most of the log volume
       type: filter
       inputs:
         - kubernetes_parser
@@ -121,8 +132,10 @@ customConfig:
           "Received first command on ingress connection since session start or auth handshake",
           "Interrupted operation as its client disconnected",
           "Successfully authenticated",
-          "Auth metrics report"
-        ], .msg))
+          "Auth metrics report",
+          "Error sending response to client. Ending connection from remote"
+        ], .msg)) &&
+        !(.kubernetes.container_name == "mongod" && .c == "WTCHKPT" && .s == "I")
     mikrotik_parser:
       type: remap
       inputs:

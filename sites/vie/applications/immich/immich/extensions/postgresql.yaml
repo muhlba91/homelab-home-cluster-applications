@@ -60,6 +60,7 @@ spec:
       checkpoint_timeout: 30min
       # acknowledge commits before the wal flush, a crash loses under a second
       synchronous_commit: "off"
+      log_checkpoints: "off"
     shared_preload_libraries:
       - vchord
     extensions:
