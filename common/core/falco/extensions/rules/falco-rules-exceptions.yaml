@@ -35,6 +35,12 @@ spec:
             - - ghcr.io/home-assistant/home-assistant
               - home-assistant
               - home-assistant-
+            - - docker.io/library/alpine
+              - 002-backup-restore
+              - home-assistant-
+            - - ghcr.io/home-assistant/home-assistant
+              - 003-configuration-sync
+              - home-assistant-
         - name: agents_init_provisioning
           fields: [container.image.repository, container.name, k8s.ns.name]
           comps: [=, =, startswith]
@@ -53,12 +59,14 @@ spec:
         exceptions: append
     - rule: Fileless execution via memfd_create
       exceptions:
-        - name: nvidia_ctk_ldconfig_hook
+        - name: nvidia_ldconfig_hook
           fields: [proc.pname, proc.exepath]
           comps: [=, startswith]
           values:
             - - nvidia-ctk
               - "memfd:runc_cloned:/run/nvidia-ctk-hook/"
+            - - nvidia-cdi-hook
+              - "memfd:runc_cloned:ldconfig"
       override:
         exceptions: append
     - rule: Terminal shell in container
@@ -99,6 +107,30 @@ spec:
             - - ghcr.io/crazy-max/samba
               - samba
               - adduser
+      override:
+        exceptions: append
+    # PostgreSQL 19 adds `--`, which the upstream postgres_running_cnpg macro does not match
+    - rule: Run shell untrusted
+      exceptions:
+        - name: cnpg_wal_archive
+          fields: [container.image.repository, proc.pname, proc.cmdline]
+          comps: [=, =, startswith]
+          values:
+            - - ghcr.io/cloudnative-pg/postgresql
+              - postgres
+              - "sh -c -- /controller/manager wal-archive "
+      override:
+        exceptions: append
+    - rule: Read sensitive file untrusted
+      exceptions:
+        - name: host_systemd_tmpfiles_clean
+          fields: [container.id, proc.pname, proc.exepath, fd.name]
+          comps: [=, =, =, =]
+          values:
+            - - host
+              - systemd
+              - /usr/bin/systemd-tmpfiles
+              - /etc/shadow
       override:
         exceptions: append
   priority: 51
