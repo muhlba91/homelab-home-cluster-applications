@@ -16,7 +16,7 @@ controllers:
         image:
           repository: zwavejs/zwave-js-ui
           pullPolicy: IfNotPresent
-          tag: 11.28.1
+          tag: 11.29.0
 
         envFrom:
           - secretRef:
