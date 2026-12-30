@@ -45,10 +45,10 @@ spec:
       resources:
         requests:
           cpu: 86m
-          memory: 873Mi
+          memory: 832Mi
         limits:
           # required for restores to complete
-          memory: 873Mi
+          memory: 1280Mi
       volumeSpec:
         persistentVolumeClaim:
           storageClassName: ${DEFAULT_STORAGE_CLASS}
