@@ -201,7 +201,7 @@ controllers:
             cpu: 3m
             memory: 59Mi
           limits:
-            memory: 59Mi
+            memory: 1536Mi
 
         probes:
           liveness:
