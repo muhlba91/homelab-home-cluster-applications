@@ -47,7 +47,7 @@ controllers:
             cpu: 25m
             memory: 1426Mi
           limits:
-            memory: 2048Mi
+            memory: 4096Mi
 
         probes:
           liveness: &server_probes
@@ -131,7 +131,7 @@ controllers:
             memory: 474Mi
             nvidia.com/gpu: "1"
           limits:
-            memory: 3072Mi
+            memory: 8192Mi
             nvidia.com/gpu: "1"
 
         probes:
